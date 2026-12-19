@@ -1,6 +1,6 @@
-# LLM Cost Optimizer
+# Akiba
 
-Work in progress. A free tool that shows teams how much they could save on LLM API spend: describe your workload, get a cost breakdown, cheaper models that meet your quality bar, and the pricing levers you're missing.
+Work in progress. Akiba is a free tool that shows teams how much they could save on LLM API spend: describe your workload, get a cost breakdown, cheaper models that meet your quality bar, and the pricing levers you're missing.
 
 ## Quick start
 
