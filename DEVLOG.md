@@ -31,3 +31,14 @@ Running technical notes: assumptions, decisions, bugs and CI notes, in date orde
 
 ### AI tooling notes
 - Pricing pages were read with Claude Code's web-fetch tool, one provider at a time. Its first summaries said Anthropic's and OpenAI's minimum cacheable prompt lengths were "not stated"; the verbatim page text showed 512 tokens (Anthropic's current models) and 1,024 tokens (OpenAI GPT-5.6+). Every number in the catalog was taken from quoted page text, not from summaries.
+
+## 2026-12-20
+
+### Brief-level assumptions
+The brief rules out questions during the week, so these are the calls made where it is ambiguous.
+- **Deadline: 24 Dec 2026, 11:59 PM IST.** The brief says "release date + 6 days"; the form says it closes 6 days after you receive it. Both were received on 18 Dec. The plan is to submit on the evening of 23 Dec to leave a buffer.
+- **Required files: 14, not 13.** The brief lists 13 root files plus `.github/workflows/ci.yml`; the submission form lists 14 and adds `DEVLOG.md`, and its interview question names `USER_INTERVIEWS.md`. Both extra files are shipped. `CUSTOMER_CONVERSATIONS.md` holds the 150–300 word summaries the brief asks for; `USER_INTERVIEWS.md` holds the fuller notes. The two must never contradict each other.
+- **LLM spend cap: $4/day in code, not $5.** The brief says a visitor must not be able to run up more than $5/day. The in-code cap reserves each call's worst-case cost before it runs, and the $1 gap covers calls already in flight and rounding. A hard limit in the Anthropic Console is the backstop if the code is wrong.
+- **Intake model: Claude Haiku 5.5.** Turning a short description into a few structured lines is an extraction task, so a small, cheap model with structured output fits. The exact model ID and price are checked in the docs when the intake code is written.
+- **Meterline commit: a flat 20% off list price**, as the brief tells us to assume. It is applied last, to whatever spend remains after the other levers, and reported as its own lever.
+- **The $50 and $1,000 thresholds apply to monthly savings, not current spend.** The brief says "for savings over $1,000/month" (show Meterline) and "for savings under $50/month or an already-efficient setup" (say so honestly). The earlier plan used current spend; this follows the brief.
