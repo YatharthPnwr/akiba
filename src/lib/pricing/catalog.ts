@@ -33,7 +33,17 @@ export interface CachePricing {
   minPrefixTokens: number | null;
   /** True if caching happens without any request changes. */
   automatic: boolean;
+  /** How long an unused cache entry lives. Drives the cache hit rate. */
+  lifetime: CacheLifetime;
   sourceUrl: string;
+}
+
+export interface CacheLifetime {
+  /** Minutes a cache entry survives without being used; each hit resets it. */
+  minutes: number;
+  /** False when the provider publishes no fixed lifetime and Akiba assumes one. */
+  documented: boolean;
+  checkedOn: string;
 }
 
 export interface BatchPricing {
@@ -77,6 +87,30 @@ export const PROVIDER_NAMES: Record<ProviderId, string> = {
 };
 
 const CHECKED = "2026-12-19";
+const LIFETIME_CHECKED = "2026-12-20";
+
+/**
+ * Cache lifetimes, read from each provider's caching docs on LIFETIME_CHECKED.
+ * Where a provider gives no fixed number, the value is an assumption, chosen
+ * low so caching savings are not overstated. DEVLOG.md (2026-12-20) quotes
+ * the docs and explains each choice.
+ */
+const LIFETIME = {
+  /** GPT-5.6 and later: "30m" default; "A 30-minute read refreshes coverage". */
+  openaiCurrent: { minutes: 30, documented: true, checkedOn: LIFETIME_CHECKED },
+  /** Earlier models, default 24h retention: "typically ... around 30 minutes". */
+  openaiOlder: { minutes: 30, documented: true, checkedOn: LIFETIME_CHECKED },
+  /** "By default, the cache has a 5-minute lifetime ... refreshed ... each time". */
+  anthropic: { minutes: 5, documented: true, checkedOn: LIFETIME_CHECKED },
+  /** Implicit caching is "best-effort" with no guaranteed window: assume 5 min. */
+  google: { minutes: 5, documented: false, checkedOn: LIFETIME_CHECKED },
+  /** Not stated: assume 5 min. */
+  mistral: { minutes: 5, documented: false, checkedOn: LIFETIME_CHECKED },
+  /** "usually within a few hours to a few days": assume 60 min. */
+  deepseek: { minutes: 60, documented: false, checkedOn: LIFETIME_CHECKED },
+  /** "expires after 2 hours without use". */
+  groq: { minutes: 120, documented: true, checkedOn: LIFETIME_CHECKED },
+} as const satisfies Record<string, CacheLifetime>;
 
 const OPENAI_PRICING = "https://developers.openai.com/api/docs/pricing";
 const OPENAI_CACHE = "https://developers.openai.com/api/docs/guides/prompt-caching";
@@ -144,6 +178,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 10, // 1.25x input for GPT-5.6 and later
       minPrefixTokens: 1024,
       automatic: true,
+      lifetime: LIFETIME.openaiCurrent,
       sourceUrl: OPENAI_CACHE,
     },
     batch: openaiBatch,
@@ -163,6 +198,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 2.5,
       minPrefixTokens: 1024,
       automatic: true,
+      lifetime: LIFETIME.openaiCurrent,
       sourceUrl: OPENAI_CACHE,
     },
     batch: openaiBatch,
@@ -182,6 +218,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 0.125,
       minPrefixTokens: 1024,
       automatic: true,
+      lifetime: LIFETIME.openaiCurrent,
       sourceUrl: OPENAI_CACHE,
     },
     batch: openaiBatch,
@@ -202,6 +239,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 2.5, // no write charge before GPT-5.6
       minPrefixTokens: 1024,
       automatic: true,
+      lifetime: LIFETIME.openaiOlder,
       sourceUrl: OPENAI_CACHE,
     },
     batch: { ...openaiBatch, stacksWithCache: false },
@@ -223,6 +261,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 0.15,
       minPrefixTokens: 1024,
       automatic: true,
+      lifetime: LIFETIME.openaiOlder,
       sourceUrl: OPENAI_CACHE,
     },
     batch: { ...openaiBatch, stacksWithCache: false },
@@ -244,6 +283,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 0.75,
       minPrefixTokens: 1024,
       automatic: true,
+      lifetime: LIFETIME.openaiOlder,
       sourceUrl: OPENAI_CACHE,
     },
     batch: openaiBatch,
@@ -266,6 +306,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 10, // 5-minute cache write
       minPrefixTokens: 512,
       automatic: false,
+      lifetime: LIFETIME.anthropic,
       sourceUrl: ANTHROPIC_CACHE,
     },
     batch: anthropicBatch,
@@ -284,6 +325,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 5,
       minPrefixTokens: 512,
       automatic: false,
+      lifetime: LIFETIME.anthropic,
       sourceUrl: ANTHROPIC_CACHE,
     },
     batch: anthropicBatch,
@@ -302,6 +344,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 2.5,
       minPrefixTokens: 512,
       automatic: false,
+      lifetime: LIFETIME.anthropic,
       sourceUrl: ANTHROPIC_CACHE,
     },
     batch: anthropicBatch,
@@ -320,6 +363,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 0.125,
       minPrefixTokens: 512,
       automatic: false,
+      lifetime: LIFETIME.anthropic,
       sourceUrl: ANTHROPIC_CACHE,
     },
     batch: anthropicBatch,
@@ -342,6 +386,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 3.75,
       minPrefixTokens: 1024,
       automatic: false,
+      lifetime: LIFETIME.anthropic,
       sourceUrl: ANTHROPIC_CACHE,
     },
     batch: anthropicBatch,
@@ -361,6 +406,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 1.25,
       minPrefixTokens: 4096,
       automatic: false,
+      lifetime: LIFETIME.anthropic,
       sourceUrl: ANTHROPIC_CACHE,
     },
     batch: anthropicBatch,
@@ -381,6 +427,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 4, // implicit caching, no write surcharge today
       minPrefixTokens: 4096,
       automatic: true,
+      lifetime: LIFETIME.google,
       sourceUrl: GOOGLE_CACHE,
     },
     batch: googleBatch,
@@ -401,6 +448,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 1.5,
       minPrefixTokens: 4096,
       automatic: true,
+      lifetime: LIFETIME.google,
       sourceUrl: GOOGLE_CACHE,
     },
     batch: googleBatch,
@@ -421,6 +469,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 0.75,
       minPrefixTokens: 4096,
       automatic: true,
+      lifetime: LIFETIME.google,
       sourceUrl: GOOGLE_CACHE,
     },
     batch: googleBatch,
@@ -441,6 +490,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 0.3,
       minPrefixTokens: 4096,
       automatic: true,
+      lifetime: LIFETIME.google,
       sourceUrl: GOOGLE_CACHE,
     },
     batch: googleBatch,
@@ -463,6 +513,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 0.7,
       minPrefixTokens: 64,
       automatic: false,
+      lifetime: LIFETIME.mistral,
       sourceUrl: MISTRAL_CACHE,
     },
     batch: mistralBatch,
@@ -483,6 +534,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 0.15,
       minPrefixTokens: 64,
       automatic: false,
+      lifetime: LIFETIME.mistral,
       sourceUrl: MISTRAL_CACHE,
     },
     batch: mistralBatch,
@@ -503,6 +555,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 0.1,
       minPrefixTokens: 64,
       automatic: false,
+      lifetime: LIFETIME.mistral,
       sourceUrl: MISTRAL_CACHE,
     },
     batch: mistralBatch,
@@ -525,6 +578,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 1.32,
       minPrefixTokens: null,
       automatic: true,
+      lifetime: LIFETIME.deepseek,
       sourceUrl: DEEPSEEK_CACHE,
     },
     batch: null,
@@ -545,6 +599,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 0.3,
       minPrefixTokens: null,
       automatic: true,
+      lifetime: LIFETIME.deepseek,
       sourceUrl: DEEPSEEK_CACHE,
     },
     batch: null,
@@ -567,6 +622,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 0.33,
       minPrefixTokens: null,
       automatic: true,
+      lifetime: LIFETIME.groq,
       sourceUrl: GROQ_CACHE,
     },
     batch: groqBatch,
@@ -601,6 +657,7 @@ export const CATALOG: readonly ModelPrice[] = [
       writePerM: 0.17,
       minPrefixTokens: null,
       automatic: true,
+      lifetime: LIFETIME.groq,
       sourceUrl: GROQ_CACHE,
     },
     batch: groqBatch,

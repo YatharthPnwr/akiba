@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { getModel } from "@/lib/pricing/catalog";
-import { canCache, currentMonthlyCost, monthlyCost } from "./cost";
+import {
+  MAX_CACHE_HIT_RATE,
+  cacheHitRate,
+  canCache,
+  currentMonthlyCost,
+  monthlyCost,
+} from "./cost";
 import type { WorkloadLine } from "./types";
 
 /** 10k requests/month, 2,000 input + 500 output tokens each. */
@@ -26,6 +32,9 @@ const flash = getModel("google/gemini-3.8-flash"); // 4,096-token cache minimum
 const gptOss = getModel("groq/gpt-oss-120b"); // batch does not stack with cache
 const deepseek = getModel("deepseek/deepseek-v4-pro"); // no batch API
 
+/** Hand-worked examples below pin the hit rate so the arithmetic stays readable. */
+const HIT = 0.9;
+
 describe("monthlyCost", () => {
   it("prices a plain line at list price", () => {
     // 10k x (2,000 x $2 + 500 x $10) / 1M = $90
@@ -39,6 +48,7 @@ describe("monthlyCost", () => {
     const cost = monthlyCost(line({ cachedPrefixShare: 0.5 }), sonnet, {
       useCache: true,
       useBatch: false,
+      cacheHitRate: HIT,
     });
     expect(cost).toBeCloseTo(73.4, 6);
   });
@@ -58,7 +68,7 @@ describe("monthlyCost", () => {
     const cost = monthlyCost(
       line({ cachedPrefixShare: 0.5, deferrableShare: 0.4 }),
       sonnet,
-      { useCache: true, useBatch: true },
+      { useCache: true, useBatch: true, cacheHitRate: HIT },
     );
     expect(cost).toBeCloseTo(58.72, 6);
   });
@@ -70,7 +80,7 @@ describe("monthlyCost", () => {
     const cost = monthlyCost(
       line({ modelId: gptOss.id, cachedPrefixShare: 0.5, deferrableShare: 0.4 }),
       gptOss,
-      { useCache: true, useBatch: true },
+      { useCache: true, useBatch: true, cacheHitRate: HIT },
     );
     expect(cost).toBeCloseTo(7.229, 6);
   });
@@ -84,9 +94,54 @@ describe("monthlyCost", () => {
   });
 });
 
+describe("cacheHitRate", () => {
+  it("is about 63% when requests arrive, on average, once per cache lifetime", () => {
+    // 8,640 requests/month = one every 5 minutes; lifetime 5 min -> 1 - e^-1
+    expect(cacheHitRate(8_640, 5)).toBeCloseTo(1 - Math.exp(-1), 9);
+  });
+
+  it("falls towards zero when requests are far apart", () => {
+    // 1,000 requests/month = one every 43.2 minutes; lifetime 5 min -> ~10.9%
+    expect(cacheHitRate(1_000, 5)).toBeCloseTo(1 - Math.exp(-5 / 43.2), 9);
+    expect(cacheHitRate(100, 5)).toBeLessThan(0.02);
+  });
+
+  it("never goes above the ceiling, however busy the line is", () => {
+    expect(cacheHitRate(10_000_000, 120)).toBe(MAX_CACHE_HIT_RATE);
+  });
+
+  it("is zero with no traffic", () => {
+    expect(cacheHitRate(0, 5)).toBe(0);
+  });
+});
+
+describe("caching on low traffic", () => {
+  it("costs more than no caching when the write premium outweighs rare hits", () => {
+    // Sonnet: 5-minute lifetime, write $2.50 vs input $2. At 1,000 requests/month
+    // only ~11% of prefixes hit, so most requests pay the write premium.
+    const l = line({ requestsPerMonth: 1_000, cachedPrefixShare: 0.5 });
+    const withCache = monthlyCost(l, sonnet, { useCache: true, useBatch: false });
+    const without = monthlyCost(l, sonnet, { useCache: false, useBatch: false });
+    expect(withCache).toBeGreaterThan(without);
+  });
+
+  it("saves money on the same line when traffic is heavy", () => {
+    const l = line({ requestsPerMonth: 100_000, cachedPrefixShare: 0.5 });
+    const withCache = monthlyCost(l, sonnet, { useCache: true, useBatch: false });
+    const without = monthlyCost(l, sonnet, { useCache: false, useBatch: false });
+    expect(withCache).toBeLessThan(without);
+  });
+});
+
 describe("currentMonthlyCost", () => {
   it("counts levers the line already uses, so they can't be claimed as savings later", () => {
     const l = line({ cachedPrefixShare: 0.5, alreadyCaching: true });
-    expect(currentMonthlyCost(l, sonnet)).toBeCloseTo(73.4, 6);
+    expect(currentMonthlyCost(l, sonnet)).toBeCloseTo(
+      monthlyCost(l, sonnet, { useCache: true, useBatch: false }),
+      9,
+    );
+    expect(currentMonthlyCost(l, sonnet)).toBeLessThan(
+      monthlyCost(l, sonnet, { useCache: false, useBatch: false }),
+    );
   });
 });

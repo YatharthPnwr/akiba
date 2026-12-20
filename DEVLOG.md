@@ -42,3 +42,19 @@ The brief rules out questions during the week, so these are the calls made where
 - **Intake model: Claude Haiku 5.5.** Turning a short description into a few structured lines is an extraction task, so a small, cheap model with structured output fits. The exact model ID and price are checked in the docs when the intake code is written.
 - **Meterline commit: a flat 20% off list price**, as the brief tells us to assume. It is applied last, to whatever spend remains after the other levers, and reported as its own lever.
 - **The $50 and $1,000 thresholds apply to monthly savings, not current spend.** The brief says "for savings over $1,000/month" (show Meterline) and "for savings under $50/month or an already-efficient setup" (say so honestly). The earlier plan used current spend; this follows the brief.
+
+### Decisions
+- **Reversed: the cache hit rate now depends on traffic instead of a fixed 90%.** A cache entry dies after a set time without use (its lifetime, or TTL), and each hit resets the clock. A line with 1,000 requests a month sends one request every 43 minutes on average, so with a 5-minute lifetime almost every request misses, and where the provider charges a write premium (Anthropic: 1.25x input), caching costs *more* than not caching. The fixed 90% would have shown those users a saving that doesn't exist.
+  - Average gap between requests = 43,200 minutes per month ÷ requests per month.
+  - Hit rate = 1 − e^(−lifetime ÷ gap). This treats requests as random arrivals: it is about 63% when the gap equals the lifetime, about 99% when the gap is a fifth of it, and close to 0 when requests are far apart. A simple "gap ≤ lifetime" cutoff was rejected because it has a cliff: 8,640 requests a month would get full hits and 8,600 none.
+  - Capped at 95%, because deploys, evictions and quiet hours cause some misses even on busy lines.
+  - Assumes a line's requests share one prefix and arrive evenly through the month. Real traffic is bunched into working hours, which makes hits more likely than this, so the estimate leans conservative.
+
+### Cache lifetime assumptions (checked 2026-12-20)
+- **Anthropic: 5 minutes, documented.** "By default, the cache has a 5-minute lifetime. The cache is refreshed for no additional cost each time the cached content is used." A 1-hour option exists at 2x input to write; Akiba prices the default.
+- **OpenAI GPT-5.6 and later: 30 minutes, documented.** "`30m` (default)" and "A 30-minute read refreshes coverage to at least 30 minutes after that read." A 12-hour option exists at 2.5x input to write; Akiba prices the default.
+- **OpenAI earlier models (GPT-4o, GPT-4o mini, GPT-5.4 mini): 30 minutes.** Organisations without Zero Data Retention default to `24h` retention, which "typically keeps entries available for around 30 minutes". Organisations with Zero Data Retention get `in_memory` ("around 5 to 10 minutes of inactivity"), which Akiba does not model.
+- **Groq: 2 hours, documented.** "All cached data automatically expires after 2 hours without use."
+- **Google: 5 minutes, assumed.** Implicit caching has a "best-effort time to live (TTL) of up to 24 hours" but "offers no guaranteed retention window". From 12 Jan 2027, Gemini 4 documents "a default minimum window (TTL) of 5 minutes", so 5 minutes is used now.
+- **Mistral: 5 minutes, assumed.** The caching docs state no lifetime; 5 minutes matches the shortest documented lifetime elsewhere.
+- **DeepSeek: 60 minutes, assumed.** The docs say an unused cache is "cleared, usually within a few hours to a few days". Akiba uses less than the low end of that range so it doesn't overstate savings.

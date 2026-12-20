@@ -3,6 +3,8 @@
 import { CATALOG, PROVIDER_NAMES, type ModelPrice, type ProviderId } from "./catalog.ts";
 
 const usd = (n: number) => `$${n}`;
+const lifetime = (minutes: number) =>
+  minutes % 60 === 0 ? `${minutes / 60} hour${minutes === 60 ? "" : "s"}` : `${minutes} minutes`;
 
 function modelLines(m: ModelPrice): string[] {
   const flags = [m.legacy && "legacy, accepted as input only", m.preview && "preview, accepted as input only"]
@@ -15,6 +17,7 @@ function modelLines(m: ModelPrice): string[] {
     const min = m.cache.minPrefixTokens === null ? "not published" : `${m.cache.minPrefixTokens.toLocaleString("en-US")} tokens`;
     lines.push(
       `  - Prompt caching: write ${usd(m.cache.writePerM)} / read ${usd(m.cache.readPerM)} per 1M tokens (${m.cache.automatic ? "automatic" : "opt-in"}, minimum prefix ${min}) — ${m.cache.sourceUrl} — checked ${m.checkedOn}`,
+      `  - Cache lifetime: ${lifetime(m.cache.lifetime.minutes)} without use, ${m.cache.lifetime.documented ? "as documented" : "assumed (no fixed lifetime published; see DEVLOG.md)"} — ${m.cache.sourceUrl} — checked ${m.cache.lifetime.checkedOn}`,
     );
   } else {
     lines.push("  - Prompt caching: not offered for this model");
