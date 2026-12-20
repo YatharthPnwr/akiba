@@ -88,6 +88,9 @@ export function monthlyCost(
   if (batch) {
     const batchInput = batch.stacksWithCache ? cachedInputCost : plainInputCost;
     batchRequestCost = (batchInput + outputCost) * (1 - batch.discount);
+    // Where batch drops the cache price, a deferrable request could cost less
+    // sent normally with its cached prefix; a sensible team would do that.
+    batchRequestCost = Math.min(batchRequestCost, syncRequestCost);
   }
 
   const perRequest =

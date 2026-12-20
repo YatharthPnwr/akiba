@@ -45,4 +45,13 @@ export interface WorkloadLine {
   alreadyCaching: boolean;
   /** The line already sends its deferrable share through a batch API. */
   alreadyBatching: boolean;
+  /**
+   * Share (0-1) of requests simple enough for a small model, used by routing.
+   * Optional: when missing, the task type's default from DEFAULT_EASY_SHARE
+   * applies. Later the intake will infer it from the user's description.
+   */
+  easyShare?: number;
 }
+
+/** The pricing levers, in the order the engine applies them. */
+export type LeverKey = "downgrade" | "routing" | "caching" | "batch" | "commit";

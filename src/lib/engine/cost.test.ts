@@ -85,6 +85,24 @@ describe("monthlyCost", () => {
     expect(cost).toBeCloseTo(7.229, 6);
   });
 
+  it("keeps a deferrable request off batch when its cached price is cheaper", () => {
+    // Mistral Large: cache reads at 10% of input, batch 50% off but no cache price.
+    // A 100k-token prompt that is 95% cached costs far less sent normally.
+    const large = getModel("mistral/mistral-large-4");
+    const l = line({
+      modelId: large.id,
+      requestsPerMonth: 100_000,
+      inputTokens: 100_000,
+      outputTokens: 10,
+      cachedPrefixShare: 0.95,
+      deferrableShare: 1,
+    });
+    expect(monthlyCost(l, large, { useCache: true, useBatch: true })).toBeCloseTo(
+      monthlyCost(l, large, { useCache: true, useBatch: false }),
+      9,
+    );
+  });
+
   it("ignores the batch lever for providers without a batch API", () => {
     const l = line({ modelId: deepseek.id, deferrableShare: 1 });
     expect(monthlyCost(l, deepseek, { useCache: false, useBatch: true })).toBeCloseTo(
