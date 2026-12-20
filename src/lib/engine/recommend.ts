@@ -62,6 +62,24 @@ export interface DowngradeResult {
   reason: string;
 }
 
+/**
+ * Why the line stays on its model when nothing cheaper qualifies. The
+ * current model is not always a valid option itself: it may be legacy or
+ * preview, or rated below the user's bar, and the message must say so
+ * instead of calling it "the cheapest model that meets your bar".
+ */
+function stayReason(line: WorkloadLine, current: ModelPrice, tiers: TierTable): string {
+  if (current.legacy || current.preview) {
+    const kind = current.legacy ? "a legacy model" : "a preview model";
+    return `${current.name} is ${kind}, but no current model that meets your quality bar is cheaper, so it stays.`;
+  }
+  const tier = tierFor(tiers, line, current.id);
+  if (!ACCEPTED_TIERS[line.quality].includes(tier)) {
+    return `${current.name} is rated "${tier}" for this task, below your quality bar. Every model that meets the bar costs more, so it stays.`;
+  }
+  return "You're already on the cheapest model that meets your quality bar.";
+}
+
 export function chooseDowngrade(
   line: WorkloadLine,
   current: ModelPrice,
@@ -87,7 +105,7 @@ export function chooseDowngrade(
   const currentBestCase = monthlyCost(line, current, { useCache: true, useBatch: true });
   const best = candidates[0];
   if (best.model.id === current.id || best.bestCaseMonthlyCost >= currentBestCase) {
-    return noChange("You're already on the cheapest model that meets your quality bar.");
+    return noChange(stayReason(line, current, tiers));
   }
 
   const costAfter = monthlyCost(line, best.model, {

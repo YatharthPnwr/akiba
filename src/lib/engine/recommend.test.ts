@@ -82,3 +82,21 @@ describe("rankCandidates", () => {
     expect(ids).not.toContain("groq/qwen3.8-27b");
   });
 });
+
+describe("chooseDowngrade: why a line stays", () => {
+  it("says so when the current model is legacy, not that it is the cheapest valid option", () => {
+    // GPT-4o mini costs $6/month here; every current model that qualifies costs more.
+    const mini = getModel("openai/gpt-4o-mini");
+    const result = chooseDowngrade(line({ modelId: mini.id }), mini, CATALOG, tiers);
+    expect(result.target).toBeNull();
+    expect(result.reason).toMatch(/is a legacy model/);
+  });
+
+  it("says so when the current model is below the quality bar", () => {
+    // Haiku is only "workable" for chat; the cheapest "strong" option costs more.
+    const haiku = getModel("anthropic/claude-haiku-5-5");
+    const result = chooseDowngrade(line({ modelId: haiku.id }), haiku, CATALOG, tiers);
+    expect(result.target).toBeNull();
+    expect(result.reason).toMatch(/rated "workable" for this task, below your quality bar/);
+  });
+});
