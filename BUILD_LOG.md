@@ -21,6 +21,7 @@
 - Gathered pricing from the official docs of all 6 providers and generated `PRICING_SOURCES.md` from it. A test fails if `PRICING_SOURCES.md` and the price catalog in code ever disagree.
 - Created `cost.ts`, which calculates the monthly cost of a workload line on a given model.
 - Created `recommend.ts`, which so far covers only the downgrade lever of the optimization steps.
+- Assumptions made today are listed in DEVLOG.md (2026-12-19).
 
 **Learned:**
 - There are several separate techniques for cutting a company's AI costs.
