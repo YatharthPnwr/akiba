@@ -32,3 +32,28 @@
 
 **Tomorrow:**
 - Finish implementing the cost engine's optimizer.
+
+## Day 3 — 2026-12-20
+**Hours worked:** 4
+
+**Shipped today:**
+- Solved yesterday's caching problem: the cache hit rate now depends on traffic (time between requests compared with each provider's cache lifetime).
+- Implemented all 5 levers that lower cost: downgrade, routing, caching, batch and the Meterline 20% commit.
+- `runEngine` picks the cheapest of 4 plans for each line and totals the workload.
+- Fixed a bug: a line that stays on its model now gets an honest reason (legacy model, below the quality bar, or truly the cheapest).
+- Sent interview questions to my first interviewee.
+- Assumptions made today are listed in DEVLOG.md (2026-12-20).
+
+**Learned:**
+- The original plan had a single path: run the levers in a fixed order (downgrade → routing → caching → batch → Meterline 20%). But always downgrading when it's cheaper and then routing isn't always the best plan, because the levers affect each other.
+- A downgrade can move the line to another provider. Routing sends easy requests to that provider's small model, and if it has no small model rated for the task, routing isn't possible. Staying on the original provider and routing to its small model can be cheaper.
+- Splitting traffic also weakens caching: each model keeps its own cache, so fewer requests per model means a colder cache.
+- So the engine tries 4 plans: stay, downgrade, route, and downgrade + route. It runs caching, batch and commit on each and keeps the cheapest. "Stay" is included so the result is never worse than changing nothing.
+
+**Stuck on:**
+- Started the day still stuck on the cache hit rate problem from Day 2. Solved it by working out the average time between requests (43,200 minutes in a month ÷ requests per month) and comparing it with how long each provider keeps the cache.
+
+**Tomorrow:**
+- Add a property test that checks the lever savings always add up to the total saving.
+- Add the real model tiers per task type and generate `MODEL_TIERS.md` from them.
+- Build the results page with the lever chart, save reports to the database, and do the first deploy.
