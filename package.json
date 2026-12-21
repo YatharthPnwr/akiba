@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "pricing:docs": "node --experimental-strip-types --no-warnings scripts/pricing-docs.ts"
+    "pricing:docs": "node --experimental-strip-types --no-warnings scripts/pricing-docs.ts",
+    "tiers:docs": "node --experimental-strip-types --no-warnings scripts/tiers-docs.ts"
   },
   "dependencies": {
     "next": "16.5.3",

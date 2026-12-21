@@ -70,6 +70,12 @@ The brief rules out questions during the week, so these are the calls made where
 
 ## 2026-12-21
 
+### Decisions
+- **Model tiers come from one general score, not task benchmarks.** The plan was a separate benchmark per task type (e.g. SWE-bench for code). The leaderboards disagree with each other (different harnesses, self-reported numbers), and Artificial Analysis, the one independent source covering all six providers, shows per-model coding and agentic scores only as charts we couldn't read. So every model gets one score, its Intelligence Index v5.1, and harder task types need a higher score for the same tier. The thresholds are judgment calls and are listed in MODEL_TIERS.md.
+- **Models with no index score:** if Artificial Analysis publishes a GDPval-AA Elo for the model, it takes the index of the scored model with the nearest Elo (within 100 points). Gemini 3.8 Flash and DeepSeek V4 Pro are placed this way. Otherwise (gpt-oss-120b, gpt-oss-20b, Mistral Small 4, Gemini 3.5 Flash-Lite, Ministral 3 3B) they are placed by judgment: "workable" for extraction and summarisation, "unsuitable" elsewhere, and labelled as judgment.
+- **Scores are at each model's highest reasoning setting.** A model run at a lower setting may do worse than its tier says. Disclosed in MODEL_TIERS.md.
+- **Gemini 3.8 Flash stays in the catalog** although Artificial Analysis marks it deprecated, because Google's pricing page still listed it when checked (2026-12-19). Recheck before submitting.
+
 ### Bugs
 - **Property tests that could not fail.** In fast-check 5, `fc.assert` returns a promise. Without `await`, a failing property surfaced only as an "unhandled rejection" after Vitest had already marked the test as passed (the run still exited 1, but the report said "5 passed"). Found it by deliberately breaking the engine (adding 1 cent of fake saving per step) to check the tests catch it. Fixed by making each property test `async` and awaiting `fc.assert`.
 - **Routing with every request easy left an empty segment.** Once the tests could fail, one did: with `easyShare: 1`, routing produced a split of 0% on the main model and 100% on the small one, and the reason said "keep the rest on" a model that got no requests. The cost was right (empty segments are skipped), but the plan and its text weren't. Routing now moves the whole line to the small model in that case and says so.

@@ -1,4 +1,5 @@
-import { getModel } from "@/lib/pricing/catalog";
+import { CATALOG, getModel } from "@/lib/pricing/catalog";
+import { TIERS } from "@/lib/tiers/tiers";
 import {
   applyBatch,
   applyCaching,
@@ -13,6 +14,9 @@ import { rankCandidates, type Candidate } from "./recommend";
 import type { LeverKey, WorkloadLine } from "./types";
 
 export type { EngineContext } from "./levers";
+
+/** The real catalog and tiers; tests pass their own fixture tiers instead. */
+export const DEFAULT_CONTEXT: EngineContext = { catalog: CATALOG, tiers: TIERS };
 
 /** Savings below this per month: "you're already efficient". */
 export const EFFICIENT_BELOW_USD = 50;
@@ -150,7 +154,7 @@ function describePlan(line: WorkloadLine, state: PlanState): string {
 }
 
 /** Find the cheapest plan for one line and explain every step of it. */
-export function optimiseLine(line: WorkloadLine, ctx: EngineContext): LineResult {
+export function optimiseLine(line: WorkloadLine, ctx: EngineContext = DEFAULT_CONTEXT): LineResult {
   let best: PathRun | null = null;
   for (const path of PATHS) {
     const run = runPath(line, ctx, path);
@@ -187,7 +191,7 @@ export function flagFor(monthlySavings: number): Flag {
 }
 
 /** Price a whole workload: every line optimised, plus totals and the flag. */
-export function runEngine(lines: readonly WorkloadLine[], ctx: EngineContext): EngineResult {
+export function runEngine(lines: readonly WorkloadLine[], ctx: EngineContext = DEFAULT_CONTEXT): EngineResult {
   const results = lines.map((line) => optimiseLine(line, ctx));
   const byLever = Object.fromEntries(LEVER_ORDER.map((k) => [k, 0])) as Record<LeverKey, number>;
   let currentMonthly = 0;
