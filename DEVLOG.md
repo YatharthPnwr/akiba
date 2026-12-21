@@ -67,3 +67,9 @@ The brief rules out questions during the week, so these are the calls made where
 - **A step can show a cost, not a saving.** A model with a higher list price but cheap cache reads can make the downgrade step negative ("costs more at your current settings") while the plan as a whole wins once caching is on. Akiba shows that step as negative instead of hiding it, because the steps must add up to the total. The reason text says the later steps make up for it.
 - **When a line already uses caching or batch and the plan moves it to another provider, the reason says those must be set up again there.** The engine keeps them on, since the user has shown they can run them, but the work is not free.
 - **Messages for a line that stays on its model say why.** "Already the cheapest model that meets your bar" is shown only when that is true. A legacy or preview model, or one rated below the user's bar, gets its own message.
+
+## 2026-12-21
+
+### Bugs
+- **Property tests that could not fail.** In fast-check 5, `fc.assert` returns a promise. Without `await`, a failing property surfaced only as an "unhandled rejection" after Vitest had already marked the test as passed (the run still exited 1, but the report said "5 passed"). Found it by deliberately breaking the engine (adding 1 cent of fake saving per step) to check the tests catch it. Fixed by making each property test `async` and awaiting `fc.assert`.
+- **Routing with every request easy left an empty segment.** Once the tests could fail, one did: with `easyShare: 1`, routing produced a split of 0% on the main model and 100% on the small one, and the reason said "keep the rest on" a model that got no requests. The cost was right (empty segments are skipped), but the plan and its text weren't. Routing now moves the whole line to the small model in that case and says so.
