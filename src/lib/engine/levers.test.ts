@@ -88,6 +88,14 @@ describe("applyRouting", () => {
     expect(out.state.segments[1]).toEqual({ modelId: haiku.id, share: 0.2 });
   });
 
+  it("moves the whole line, with no empty segment, when every request is easy", () => {
+    // Found by the property test: easyShare 1 used to leave Opus in the plan with 0%.
+    const l = line({ easyShare: 1 });
+    const out = applyRouting(l, initialState(l), ctx);
+    expect(out.state.segments).toEqual([{ modelId: haiku.id, share: 1 }]);
+    expect(out.reason).toMatch(/send them all to/);
+  });
+
   it("does nothing for agentic work, where no requests are assumed easy", () => {
     const l = line({ taskType: "agentic" });
     expect(applyRouting(l, initialState(l), ctx).applied).toBe(false);

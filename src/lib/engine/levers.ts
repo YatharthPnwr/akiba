@@ -105,12 +105,16 @@ export function applyRouting(
   if (!small) return unchanged(state, `No small ${main.provider} model is rated for this task.`);
   if (small.id === main.id) return unchanged(state, `${main.name} is already the small model.`);
 
+  // Every request easy: the whole line moves, with no empty segment left behind.
+  const all = easy >= 1;
   const routed: PlanState = {
     ...state,
-    segments: [
-      { modelId: main.id, share: 1 - easy },
-      { modelId: small.id, share: easy },
-    ],
+    segments: all
+      ? [{ modelId: small.id, share: 1 }]
+      : [
+          { modelId: main.id, share: 1 - easy },
+          { modelId: small.id, share: easy },
+        ],
   };
   if (lineCost(line, routed) >= lineCost(line, state)) {
     return unchanged(state, `Routing to ${small.name} wouldn't lower the cost.`);
@@ -119,7 +123,9 @@ export function applyRouting(
   return {
     state: routed,
     applied: true,
-    reason: `Send about ${pct}% of requests (the easy ones) to ${small.name} and keep the rest on ${main.name}.`,
+    reason: all
+      ? `All requests are marked easy, so send them all to ${small.name}.`
+      : `Send about ${pct}% of requests (the easy ones) to ${small.name} and keep the rest on ${main.name}.`,
   };
 }
 
