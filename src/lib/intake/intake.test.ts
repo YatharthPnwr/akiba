@@ -49,7 +49,7 @@ describe("intake output validation", () => {
     expect(d.note).toMatch(/GPT-9 Ultra/);
 
     const unnamed = toDraft({ lines: [rawLine({ modelId: null, modelMatch: "none", modelMention: null })], unparsed: null }, makeId);
-    expect(unnamed!.lines[0].note).toMatch(/No model named/);
+    expect(unnamed!.lines[0].note).toMatch(/stand-in/);
   });
 
   it("clamps out-of-range numbers and reads 60 as 60%", () => {

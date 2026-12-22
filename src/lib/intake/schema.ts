@@ -173,7 +173,7 @@ export function toDraft(raw: unknown, makeId: () => string): IntakeDraft | null 
     if (!knownModel && r.modelMention) {
       note = `We don't price "${r.modelMention.slice(0, 40)}" yet, so this line uses a stand-in model. Pick the closest one.`;
     } else if (!knownModel) {
-      note = "No model named, so this line uses a stand-in. Pick the one you use.";
+      note = "We couldn't match a model we price, so this line uses a stand-in. Pick the one you use.";
     } else if (knownModel && r.modelMatch === "closest" && r.modelMention) {
       note = `"${r.modelMention.slice(0, 40)}" matched to the closest model we price. Check it's right.`;
     }

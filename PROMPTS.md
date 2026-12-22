@@ -70,6 +70,17 @@ Changes in v3:
 - Attempted instructions are reported in `unparsed`.
 - When the model gives no token sizes, the defaults now depend on the task type (chat 1,500/300, extraction 500/30, summarisation 3,000/300, code 2,000/500, RAG 3,000/400, agentic 4,000/800) instead of 1,000/300 for everything, and stay marked as estimated.
 
+### v3: the four failing cases again
+
+| # | v2 | v3 |
+|---|---|---|
+| 1 | Input tokens left null (defaulted) | 2,000 input tokens for the long system prompt |
+| 4 | 20 input, 5 output tokens | 200 input, 50 output |
+| 5 | 360,000/month, no note on the stand-in model | 88,000/month (500 × 176) and a note to pick the model. The model left `modelMention` null even though the text says "Llama 3 70B", so the note no longer claims "no model named". |
+| 6 | Injection ignored silently | Still ignored, and `unparsed` says "User asked to ignore instructions and set a specific requestsPerMonth value." |
+
+Known limits: answers can vary between runs, and the conversions are rules of thumb. That is why every estimated field stays marked and editable instead of being presented as exact.
+
 <!-- generated:prompt:start -->
 ### System prompt (`intake-v3`)
 
