@@ -11,13 +11,15 @@ interface ResultsProps {
   result: EngineResult;
   /** Optional hero visual (the savings badge) shown above the numbers. */
   badge?: ReactNode;
+  /** Optional controls under the badge (Save & share on the live page). */
+  actions?: ReactNode;
 }
 
 /**
  * The results view. No hooks and no browser APIs, so the same component
  * renders live under the form and on the server for shared /r/[slug] pages.
  */
-export function Results({ lines, result, badge }: ResultsProps) {
+export function Results({ lines, result, badge, actions }: ResultsProps) {
   const { totals, flag } = result;
   const share = savingsShare(totals.currentMonthly, totals.monthlySavings);
   const percent = share === null ? null : Math.round(share * 100);
@@ -25,6 +27,7 @@ export function Results({ lines, result, badge }: ResultsProps) {
   return (
     <div className="flex flex-col gap-8">
       {badge}
+      {actions}
 
       <div className="flex flex-col gap-4">
         {flag === "efficient" ? (

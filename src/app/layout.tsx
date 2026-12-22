@@ -12,7 +12,15 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+/** Absolute base for OG image URLs: APP_URL if set, else Vercel's production URL. */
+function siteUrl(): URL {
+  if (process.env.APP_URL) return new URL(process.env.APP_URL);
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return new URL(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
+  return new URL("http://localhost:3000");
+}
+
 export const metadata: Metadata = {
+  metadataBase: siteUrl(),
   title: "Akiba — find savings in your LLM API bill",
   description: "Describe your LLM workload and see cheaper models, caching, batching and routing savings in seconds.",
 };

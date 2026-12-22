@@ -18,6 +18,7 @@ import {
 import { badgeData } from "@/lib/results/badge";
 import { SavingsBadge } from "./badge/SavingsBadge";
 import { LineEditor } from "./LineEditor";
+import { ShareReport } from "./ShareReport";
 import { Results } from "./results/Results";
 
 /** A unique line id. Only called from event handlers, never during render. */
@@ -182,6 +183,7 @@ export function WorkloadForm() {
           lines={lines}
           result={result}
           badge={<SavingsBadge data={badge} label={badgeLabel} />}
+          actions={<ShareReport lines={lines} headline={badge.headline} />}
         />
       )}
     </section>
