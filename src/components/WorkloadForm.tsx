@@ -1,7 +1,8 @@
 "use client";
 
-import { use, useState } from "react";
+import { use, useMemo, useState } from "react";
 import { browser } from "react-dom";
+import { runEngine } from "@/lib/engine";
 import { currentMonthlyCost } from "@/lib/engine/cost";
 import { LIMITS } from "@/lib/engine/schema";
 import type { WorkloadLine } from "@/lib/engine/types";
@@ -14,7 +15,10 @@ import {
   saveWorkload,
   type LoadStatus,
 } from "@/lib/workload/storage";
+import { badgeData } from "@/lib/results/badge";
+import { SavingsBadge } from "./badge/SavingsBadge";
 import { LineEditor } from "./LineEditor";
+import { Results } from "./results/Results";
 
 /** A unique line id. Only called from event handlers, never during render. */
 function makeId(): string {
@@ -86,11 +90,21 @@ export function WorkloadForm() {
     requestAnimationFrame(() => document.getElementById("add-line")?.focus());
   }
 
+  const result = useMemo(() => runEngine(lines), [lines]);
+  const [issuedOn] = useState(() => new Date());
+  const badge = useMemo(() => badgeData(result, lines, issuedOn), [result, lines, issuedOn]);
+  const badgeLabel = badge.efficient
+    ? `Akiba cost pass: already efficient, ${badge.today} today.`
+    : `Akiba cost pass: ${badge.headline} saved a year. Today ${badge.today}, optimised ${badge.optimised}.`;
   const full = lines.length >= LIMITS.linesPerWorkload;
   const total = lines.reduce((sum, l) => sum + currentMonthlyCost(l, getModel(l.modelId)), 0);
 
   return (
-    <div className="flex flex-col gap-4">
+    <>
+    <section aria-labelledby="workload-heading" className="flex flex-col gap-4">
+      <h2 id="workload-heading" className="text-xl font-semibold">
+        Your workload
+      </h2>
       {status === "starter" && (
         <p className="rounded-md bg-notice px-4 py-3 text-sm text-notice-foreground">
           This is an example line. Change it to match your app, or add a line for each feature
@@ -153,18 +167,39 @@ export function WorkloadForm() {
           ? "Saved in this browser only. Nothing is sent anywhere until you choose to share."
           : "This browser won't let us save, so your changes last until you close the tab."}
       </p>
-    </div>
+    </section>
+
+    <section aria-labelledby="results-heading" className="flex flex-col gap-4">
+      <h2 id="results-heading" className="text-xl font-semibold">
+        Your results
+      </h2>
+      {invalid.size > 0 ? (
+        <p className="rounded-md bg-muted px-4 py-3 text-sm text-muted-foreground">
+          Fix the numbers marked above and your results will update.
+        </p>
+      ) : (
+        <Results
+          lines={lines}
+          result={result}
+          badge={<SavingsBadge data={badge} label={badgeLabel} />}
+        />
+      )}
+    </section>
+    </>
   );
 }
 
 /** Same footprint as one line card, shown while the form loads in the browser. */
 export function WorkloadFormSkeleton() {
   return (
-    <div className="flex flex-col gap-4">
+    <section aria-labelledby="workload-heading" className="flex flex-col gap-4">
+      <h2 id="workload-heading" className="text-xl font-semibold">
+        Your workload
+      </h2>
       <p className="sr-only">Loading your workload…</p>
       {/* Heights roughly match a filled line card, so nothing jumps when it loads. */}
       <div aria-hidden className="h-[34rem] rounded-xl border border-border bg-card motion-safe:animate-pulse sm:h-[30rem]" />
       <div aria-hidden className="h-10 w-32 rounded-md bg-muted" />
-    </div>
+    </section>
   );
 }
