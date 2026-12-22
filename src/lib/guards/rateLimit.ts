@@ -9,7 +9,20 @@ export interface RateRule {
 
 export const RULES = {
   reports: { name: "reports", limit: 20, windowSeconds: 60 * 60 },
+  /** Per visitor: enough to try a few phrasings, not enough to drain the shared quota. */
+  intake: { name: "intake", limit: 8, windowSeconds: 60 * 60 },
 } as const satisfies Record<string, RateRule>;
+
+/**
+ * Calls per day across all visitors. The intake model runs on a free plan with
+ * a daily token quota, so this stops one busy day from using it all up and
+ * turning every later call into a provider error. INTAKE_DAILY_LIMIT overrides it.
+ */
+export function intakeDailyRule(env: Record<string, string | undefined> = process.env): RateRule {
+  const fromEnv = Number(env.INTAKE_DAILY_LIMIT);
+  const limit = Number.isInteger(fromEnv) && fromEnv >= 0 ? fromEnv : 150;
+  return { name: "intake-all", limit, windowSeconds: 24 * 60 * 60 };
+}
 
 /** Start of the fixed window that `now` falls in. */
 export function windowStart(now: Date, windowSeconds: number): Date {
@@ -38,5 +51,11 @@ export async function allowRequest(
   now = new Date(),
 ): Promise<boolean> {
   const count = await countHit(visitorKey(headers, rule), windowStart(now, rule.windowSeconds));
+  return count <= rule.limit;
+}
+
+/** Like allowRequest, but one shared counter for everyone instead of one per visitor. */
+export async function allowGlobal(rule: RateRule, countHit: CountHit, now = new Date()): Promise<boolean> {
+  const count = await countHit(`${rule.name}:global`, windowStart(now, rule.windowSeconds));
   return count <= rule.limit;
 }

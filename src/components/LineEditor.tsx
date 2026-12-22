@@ -15,6 +15,8 @@ import {
   parsePercent,
 } from "@/lib/workload/fields";
 import { QUALITY_OPTIONS, TASK_LABELS } from "@/lib/workload/lines";
+import type { GuessableField } from "@/lib/intake/schema";
+import { GUESS_LABELS } from "./IntakeBox";
 import { NumberField } from "./NumberField";
 
 const PROVIDERS = [...new Set(CATALOG.map((m) => m.provider))] as ProviderId[];
@@ -35,6 +37,8 @@ interface LineEditorProps {
   onRemove: () => void;
   canDuplicate: boolean;
   canRemove: boolean;
+  /** Fields the plain-English intake estimated and the user hasn't edited yet. */
+  guessed?: readonly GuessableField[];
 }
 
 export function LineEditor({
@@ -46,6 +50,7 @@ export function LineEditor({
   onRemove,
   canDuplicate,
   canRemove,
+  guessed = [],
 }: LineEditorProps) {
   const id = useId();
   const set = <K extends keyof WorkloadLine>(key: K, value: WorkloadLine[K]) =>
@@ -54,6 +59,14 @@ export function LineEditor({
   const title = line.label || `Line ${index + 1}`;
   const monthly = currentMonthlyCost(line, getModel(line.modelId));
   const defaultEasy = formatPercent(DEFAULT_EASY_SHARE[line.taskType]);
+  const easyText = line.easyShare === undefined ? `${defaultEasy}% (default)` : `${formatPercent(line.easyShare)}%`;
+  const fineTuneSummary = [
+    `Prefix ${formatPercent(line.cachedPrefixShare)}%`,
+    `Can wait ${formatPercent(line.deferrableShare)}%`,
+    `Easy ${easyText}`,
+  ].join(" · ");
+  // Open the fine-tune panel when something inside it was estimated, so the user sees it.
+  const openFineTune = guessed.includes("cachedPrefixShare") || guessed.includes("deferrableShare");
 
   return (
     <section
@@ -61,7 +74,7 @@ export function LineEditor({
       className="rounded-xl border border-border bg-card p-4 sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
+        <div className="min-w-48 flex-1">
           <h3 id={`${id}-title`} className="text-base font-semibold">
             {title}
           </h3>
@@ -69,8 +82,14 @@ export function LineEditor({
             Costs about <span className="font-medium tabular-nums text-foreground">{formatUsd(monthly)}</span> a
             month today
           </p>
+          {guessed.length > 0 && (
+            <p className="mt-1 text-xs text-notice-foreground">
+              Estimated from your description: {guessed.map((f) => GUESS_LABELS[f]).join(", ")}. Check{" "}
+              {guessed.length === 1 ? "it" : "them"}.
+            </p>
+          )}
         </div>
-        <div className="flex gap-1">
+        <div className="flex shrink-0 gap-1">
           <button
             type="button"
             className={buttonClass}
@@ -207,7 +226,28 @@ export function LineEditor({
           </div>
         </fieldset>
 
-        <div className="grid gap-4 sm:col-span-2 sm:grid-cols-3">
+        <details
+          open={openFineTune || undefined}
+          className="group rounded-lg border border-border sm:col-span-2"
+        >
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+            <span className="flex flex-col">
+              Caching, batching and routing
+              <span className="text-xs font-normal text-muted-foreground tabular-nums">{fineTuneSummary}</span>
+            </span>
+            <svg
+              aria-hidden
+              viewBox="0 0 16 16"
+              className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+            >
+              <path d="M4 6l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </summary>
+          <div className="grid gap-4 px-3 pt-2 pb-3">
+        <div className="grid gap-4 sm:grid-cols-3">
           <NumberField
             label="Repeated prompt prefix"
             hint="Share of each request's input that is the same every time (system prompt, examples). Drives caching."
@@ -220,7 +260,7 @@ export function LineEditor({
             suffix="%"
           />
           <NumberField
-            label="Requests that can wait 24 hours"
+            label="Can wait 24 hours"
             hint="Share that needs no instant answer (reports, backfills). Drives batch pricing."
             value={line.deferrableShare}
             parse={parsePercent}
@@ -244,7 +284,7 @@ export function LineEditor({
           />
         </div>
 
-        <fieldset className="flex flex-col gap-1 sm:col-span-2">
+        <fieldset className="flex flex-col gap-1">
           <legend className="mb-1 text-sm font-medium">Already in place</legend>
           <label className="flex min-h-10 cursor-pointer items-center gap-3 text-sm">
             <input
@@ -265,6 +305,8 @@ export function LineEditor({
             We already send deferrable requests through a batch API
           </label>
         </fieldset>
+          </div>
+        </details>
       </div>
     </section>
   );

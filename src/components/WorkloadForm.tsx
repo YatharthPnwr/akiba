@@ -15,8 +15,10 @@ import {
   saveWorkload,
   type LoadStatus,
 } from "@/lib/workload/storage";
+import type { DraftLine, GuessableField } from "@/lib/intake/schema";
 import { badgeData } from "@/lib/results/badge";
 import { SavingsBadge } from "./badge/SavingsBadge";
+import { IntakeBox } from "./IntakeBox";
 import { LineEditor } from "./LineEditor";
 import { ShareReport } from "./ShareReport";
 import { Results } from "./results/Results";
@@ -45,6 +47,8 @@ export function WorkloadForm() {
   const [saved, setSaved] = useState(true);
   /** "lineId.field" for every number field whose text is not valid right now. */
   const [invalid, setInvalid] = useState<ReadonlySet<string>>(() => new Set());
+  /** Per line, the fields the intake estimated. Cleared field by field as the user edits them. */
+  const [guessed, setGuessed] = useState<Readonly<Record<string, readonly GuessableField[]>>>({});
 
   function setFieldValidity(lineId: string, field: string, valid: boolean) {
     setInvalid((prev) => {
@@ -62,7 +66,28 @@ export function WorkloadForm() {
   }
 
   function updateLine(index: number, line: WorkloadLine) {
+    const before = lines[index];
     commit(lines.map((l, i) => (i === index ? line : l)));
+    if (guessed[line.id]) {
+      // Once the user touches an estimated field, it is theirs.
+      const left = guessed[line.id].filter((f) => before[f] === line[f]);
+      setGuessed((prev) => ({ ...prev, [line.id]: left }));
+    }
+  }
+
+  function applyDraft(drafts: DraftLine[], mode: "replace" | "add") {
+    const incoming = drafts.map((d) => d.line);
+    const next = mode === "replace" ? incoming : [...lines, ...incoming].slice(0, LIMITS.linesPerWorkload);
+    commit(next);
+    const marks = Object.fromEntries(drafts.map((d) => [d.line.id, d.guessed]));
+    setGuessed((prev) => (mode === "replace" ? marks : { ...prev, ...marks }));
+    if (mode === "replace") setInvalid(new Set());
+    requestAnimationFrame(() => {
+      const target = document.getElementById(`line-${incoming[0]?.id}-label`);
+      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target?.closest("section")?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+      target?.focus({ preventScroll: true });
+    });
   }
 
   function addLine() {
@@ -102,16 +127,23 @@ export function WorkloadForm() {
 
   return (
     <>
-    <section aria-labelledby="workload-heading" className="flex flex-col gap-4">
-      <h2 id="workload-heading" className="text-xl font-semibold">
-        Your workload
-      </h2>
-      {status === "starter" && (
-        <p className="rounded-md bg-notice px-4 py-3 text-sm text-notice-foreground">
-          This is an example line. Change it to match your app, or add a line for each feature
-          that calls an LLM.
+    <IntakeBox
+      onApply={applyDraft}
+      replaceOnly={status === "starter"}
+      room={LIMITS.linesPerWorkload - lines.length}
+    />
+
+    <section aria-labelledby="workload-heading" className="flex scroll-mt-6 flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h2 id="workload-heading" className="text-xl font-semibold">
+          Your workload
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          {status === "starter"
+            ? "An example to start from. Describe your own usage above, or edit it here."
+            : "One card per feature that calls an LLM. Every change updates your results."}
         </p>
-      )}
+      </div>
       {status === "reset" && (
         <p role="status" className="rounded-md bg-notice px-4 py-3 text-sm text-notice-foreground">
           Your saved workload couldn&apos;t be read (it may be from an older version), so we
@@ -128,6 +160,7 @@ export function WorkloadForm() {
           onFieldValidity={(field, valid) => setFieldValidity(line.id, field, valid)}
           onDuplicate={() => duplicateLine(index)}
           onRemove={() => removeLine(index)}
+          guessed={guessed[line.id]}
           canDuplicate={!full}
           canRemove={lines.length > 1}
         />
@@ -194,6 +227,11 @@ export function WorkloadForm() {
 /** Same footprint as one line card, shown while the form loads in the browser. */
 export function WorkloadFormSkeleton() {
   return (
+    <>
+    <div aria-hidden className="flex flex-col gap-3">
+      <div className="h-[9.5rem] rounded-2xl border border-border bg-card" />
+      <div className="h-9" />
+    </div>
     <section aria-labelledby="workload-heading" className="flex flex-col gap-4">
       <h2 id="workload-heading" className="text-xl font-semibold">
         Your workload
@@ -203,5 +241,6 @@ export function WorkloadFormSkeleton() {
       <div aria-hidden className="h-[34rem] rounded-xl border border-border bg-card motion-safe:animate-pulse sm:h-[30rem]" />
       <div aria-hidden className="h-10 w-32 rounded-md bg-muted" />
     </section>
+    </>
   );
 }

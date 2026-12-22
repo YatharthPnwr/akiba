@@ -1,0 +1,105 @@
+import { INTAKE_JSON_SCHEMA, toDraft, type IntakeDraft } from "./schema";
+import { SYSTEM_PROMPT, userMessage } from "./prompt";
+
+/**
+ * One call to the intake model. Groq's free plan, through its
+ * OpenAI-compatible chat completions endpoint, so no SDK is needed:
+ * https://console.groq.com/docs/openai
+ */
+export const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+export const DEFAULT_INTAKE_MODEL = "openai/gpt-oss-120b";
+
+/** Every way intake can fail. Each maps to its own message, then the manual form. */
+export type IntakeFailure =
+  | "disabled"
+  | "empty"
+  | "too_long"
+  | "rate_limited"
+  | "busy"
+  | "timeout"
+  | "invalid_output"
+  | "no_workload"
+  | "upstream";
+
+export type IntakeResult = { ok: true; draft: IntakeDraft } | { ok: false; error: IntakeFailure };
+
+export interface ExtractOptions {
+  apiKey: string;
+  model?: string;
+  timeoutMs?: number;
+  /** Injected so tests never call the network. */
+  fetch?: typeof fetch;
+  makeId?: () => string;
+}
+
+/** Room for a 20-line answer; the reasoning tokens of a low-effort run fit as well. */
+const MAX_COMPLETION_TOKENS = 4_000;
+
+export async function extractWorkload(description: string, options: ExtractOptions): Promise<IntakeResult> {
+  const {
+    apiKey,
+    model = DEFAULT_INTAKE_MODEL,
+    timeoutMs = 20_000,
+    fetch: doFetch = fetch,
+    makeId = () => crypto.randomUUID(),
+  } = options;
+
+  let response: Response;
+  try {
+    response = await doFetch(GROQ_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          { role: "user", content: userMessage(description) },
+        ],
+        response_format: {
+          type: "json_schema",
+          json_schema: { name: "workload", strict: true, schema: INTAKE_JSON_SCHEMA },
+        },
+        reasoning_effort: "low",
+        include_reasoning: false,
+        max_completion_tokens: MAX_COMPLETION_TOKENS,
+        temperature: 0,
+      }),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch (error) {
+    const name = error instanceof Error ? error.name : "";
+    if (name === "TimeoutError" || name === "AbortError") return { ok: false, error: "timeout" };
+    console.error("intake: request failed", error);
+    return { ok: false, error: "upstream" };
+  }
+
+  if (response.status === 429) return { ok: false, error: "busy" };
+  if (!response.ok) {
+    console.error("intake: provider returned", response.status, await response.text().catch(() => ""));
+    return { ok: false, error: "upstream" };
+  }
+
+  let content: unknown;
+  let finish: unknown;
+  try {
+    const body = (await response.json()) as { choices?: { finish_reason?: string; message?: { content?: unknown } }[] };
+    content = body.choices?.[0]?.message?.content;
+    finish = body.choices?.[0]?.finish_reason;
+  } catch {
+    return { ok: false, error: "invalid_output" };
+  }
+  // A cut-off answer is not trustworthy even if it happens to parse.
+  if (finish !== "stop" || typeof content !== "string") return { ok: false, error: "invalid_output" };
+
+  let raw: unknown;
+  try {
+    raw = JSON.parse(content);
+  } catch {
+    return { ok: false, error: "invalid_output" };
+  }
+
+  const draft = toDraft(raw, makeId);
+  if (!draft) return { ok: false, error: "invalid_output" };
+  if (draft.lines.length === 0) return { ok: false, error: "no_workload" };
+  return { ok: true, draft };
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowRequest, RULES, visitorKey, windowStart, type CountHit } from "./rateLimit";
+import { allowGlobal, allowRequest, intakeDailyRule, RULES, visitorKey, windowStart, type CountHit } from "./rateLimit";
 
 function memoryCounter(): CountHit {
   const counts = new Map<string, number>();
@@ -38,5 +38,17 @@ describe("rate limit", () => {
     expect(await allowRequest(headersFor("198.51.100.2"), rule, count, now)).toBe(true);
     // The next window starts fresh.
     expect(await allowRequest(h, rule, count, new Date("2026-12-22T10:01:00Z"))).toBe(true);
+  });
+
+  it("caps intake calls for everyone at once, whoever sends them", async () => {
+    const count = memoryCounter();
+    const rule = intakeDailyRule({ INTAKE_DAILY_LIMIT: "2" });
+    const now = new Date("2026-12-22T10:00:00Z");
+    expect(await allowGlobal(rule, count, now)).toBe(true);
+    expect(await allowGlobal(rule, count, now)).toBe(true);
+    expect(await allowGlobal(rule, count, now)).toBe(false);
+    expect(await allowGlobal(rule, count, new Date("2026-12-23T00:00:01Z"))).toBe(true);
+    // A missing or bad value falls back to the default rather than "no limit".
+    expect(intakeDailyRule({ INTAKE_DAILY_LIMIT: "lots" }).limit).toBe(150);
   });
 });

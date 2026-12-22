@@ -3,17 +3,18 @@ import { WorkloadForm, WorkloadFormSkeleton } from "@/components/WorkloadForm";
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-10 sm:px-6 sm:py-16">
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-4 pt-14 pb-16 sm:px-6 sm:pt-24">
       {/* Placeholder hero: the final copy comes from LANDING_COPY.md. */}
-      <header className="flex flex-col gap-3">
-        <p className="text-sm font-semibold tracking-wide text-muted-foreground">Akiba</p>
-        <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-          See what your LLM bill could be
+      <header className="flex flex-col items-center gap-4 text-center">
+        <p className="rounded-full border border-border px-3 py-1 text-xs font-medium tracking-wide text-muted-foreground">
+          Akiba · free LLM cost check
+        </p>
+        <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+          What should your LLM bill be?
         </h1>
-        <p className="max-w-prose text-muted-foreground text-pretty">
-          Describe each feature that calls an LLM. Akiba checks cheaper models that still meet your
-          quality bar, plus caching, batching and routing, using prices from each provider&apos;s
-          official page.
+        <p className="max-w-xl text-muted-foreground text-pretty">
+          Describe how your product uses AI models. We price it at each provider&apos;s official list
+          price and show what cheaper models, caching, batching and routing would save.
         </p>
       </header>
 
