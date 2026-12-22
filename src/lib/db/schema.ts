@@ -1,4 +1,4 @@
-import { integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import type { EngineResult } from "@/lib/engine";
 import type { WorkloadLine } from "@/lib/engine/types";
 
@@ -24,3 +24,23 @@ export const rateLimits = pgTable(
   },
   (t) => [primaryKey({ columns: [t.key, t.windowStart] })],
 );
+
+/**
+ * Someone who asked Meterline to get in touch or wants price alerts. The only
+ * table with personal data; shared report pages never read it.
+ */
+export const leads = pgTable("leads", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  reportSlug: text("report_slug")
+    .notNull()
+    .references(() => reports.slug),
+  email: text("email").notNull(),
+  company: text("company"),
+  role: text("role"),
+  wantsCall: boolean("wants_call").notNull(),
+  wantsPriceAlerts: boolean("wants_price_alerts").notNull(),
+  /** Computed on the server from the saved report, so sales can sort by size. */
+  currentMonthlyUsd: integer("current_monthly_usd").notNull(),
+  monthlySavingsUsd: integer("monthly_savings_usd").notNull(),
+});

@@ -1,11 +1,16 @@
 import { eq, sql } from "drizzle-orm";
 import type { CountHit } from "@/lib/guards/rateLimit";
+import type { InsertLead } from "@/lib/leads/create";
 import type { InsertReport } from "@/lib/reports/create";
 import { getDb } from "./client";
-import { rateLimits, reports } from "./schema";
+import { leads, rateLimits, reports } from "./schema";
 
 export const insertReport: InsertReport = async (report) => {
   await getDb().insert(reports).values(report);
+};
+
+export const insertLead: InsertLead = async (lead) => {
+  await getDb().insert(leads).values(lead);
 };
 
 export async function findReport(slug: string) {

@@ -19,6 +19,7 @@ import type { DraftLine, GuessableField } from "@/lib/intake/schema";
 import { badgeData } from "@/lib/results/badge";
 import { SavingsBadge } from "./badge/SavingsBadge";
 import { IntakeBox } from "./IntakeBox";
+import { LEAD_ANCHOR, LeadForm } from "./LeadForm";
 import { LineEditor } from "./LineEditor";
 import { ShareReport } from "./ShareReport";
 import { Results } from "./results/Results";
@@ -212,12 +213,16 @@ export function WorkloadForm() {
           Fix the numbers marked above and your results will update.
         </p>
       ) : (
-        <Results
-          lines={lines}
-          result={result}
-          badge={<SavingsBadge data={badge} label={badgeLabel} />}
-          actions={<ShareReport lines={lines} headline={badge.headline} />}
-        />
+        <>
+          <Results
+            lines={lines}
+            result={result}
+            badge={<SavingsBadge data={badge} label={badgeLabel} />}
+            actions={<ShareReport lines={lines} headline={badge.headline} />}
+            ctaHref={`#${LEAD_ANCHOR}`}
+          />
+          <LeadForm lines={lines} flag={result.flag} />
+        </>
       )}
     </section>
     </>

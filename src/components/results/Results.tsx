@@ -13,13 +13,15 @@ interface ResultsProps {
   badge?: ReactNode;
   /** Optional controls under the badge (Save & share on the live page). */
   actions?: ReactNode;
+  /** Where the "talk to Meterline" and "price alerts" links point; omitted on shared pages. */
+  ctaHref?: string;
 }
 
 /**
  * The results view. No hooks and no browser APIs, so the same component
  * renders live under the form and on the server for shared /r/[slug] pages.
  */
-export function Results({ lines, result, badge, actions }: ResultsProps) {
+export function Results({ lines, result, badge, actions, ctaHref }: ResultsProps) {
   const { totals, flag } = result;
   const share = savingsShare(totals.currentMonthly, totals.monthlySavings);
   const percent = share === null ? null : Math.round(share * 100);
@@ -38,6 +40,11 @@ export function Results({ lines, result, badge, actions }: ResultsProps) {
               We found less than $50 a month to save, so we won&apos;t pretend otherwise. Prices
               change often; a cheaper model may fit you next month.
             </p>
+            {ctaHref && (
+              <a href={ctaHref} className="mt-2 w-fit text-sm font-medium underline underline-offset-4 hover:no-underline">
+                Tell me when prices drop
+              </a>
+            )}
           </div>
         ) : (
           <div className="flex flex-col gap-1">
@@ -72,6 +79,11 @@ export function Results({ lines, result, badge, actions }: ResultsProps) {
               up together. Meterline does that for teams your size, and the 20% commit discount above
               is theirs.
             </p>
+            {ctaHref && (
+              <a href={ctaHref} className="mt-3 inline-flex h-10 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+                Talk to Meterline
+              </a>
+            )}
           </aside>
         )}
       </div>

@@ -8,6 +8,13 @@
       "when": 1797930923097,
       "tag": "0000_amazing_shadow_king",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797937130679,
+      "tag": "0001_moaning_johnny_storm",
+      "breakpoints": true
     }
   ]
 }
