@@ -57,3 +57,27 @@
 - Add a property test that checks the lever savings always add up to the total saving.
 - Add the real model tiers per task type and generate `MODEL_TIERS.md` from them.
 - Build the results page with the lever chart, save reports to the database, and do the first deploy.
+
+## Day 4 — 2026-12-21
+**Hours worked:** 5
+
+**Shipped today:**
+- Property test: the engine is checked on 1,000 random workloads per rule (lever savings add up exactly to the total saving, the result is never worse than current × 0.8, a lever already in use saves $0, the 20% commit comes last, routing shares add up to 100%).
+- The property test found a bug: when every request was marked easy, routing left an empty 0% slice on the big model. Fixed, so the whole line moves to the small model.
+- Real model tiers from Artificial Analysis benchmarks (Intelligence Index and GDPval Elo), with a different bar per task type. `MODEL_TIERS.md` is generated from the code.
+- One Zod schema validates every workload line (unknown models, out-of-range numbers, extra fields, duplicate ids). The form, the intake and the save API all use it.
+- Workload form: each line shows what it costs today, edits are saved in the browser and survive a reload.
+
+**Learned:**
+- `fc.assert` in fast-check returns a Promise. Without `await`, a failing property still showed as passed. I found this by breaking the code on purpose, and after the fix the test caught the easyShare bug.
+- Coding and agentic benchmark scores are mostly published as charts, not readable numbers. So I used one general score with a different bar per task, and wrote down the limits in `MODEL_TIERS.md`.
+- Typing "10.5" in the form saved 10, because "1" and "10" are valid along the way. Now the total waits until every field is valid.
+
+**Stuck on:**
+- Benchmark sites disagreed with each other, and task-specific scores weren't readable. Settled on one source plus clear rules for estimated and judgment placements.
+- The results page, database and first deploy planned for today didn't happen, because tiers and validation took longer than expected.
+
+**Tomorrow:**
+- Results page with the lever chart and top 3 options, then the first Vercel deploy.
+- Neon database, saving reports and the `/r/[slug]` share page.
+- Plain-English intake (Haiku 5.5) with rate limit and spend cap, then the lead form.
