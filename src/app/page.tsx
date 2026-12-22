@@ -17,14 +17,9 @@ export default function Home() {
         </p>
       </header>
 
-      <section aria-labelledby="workload-heading" className="flex flex-col gap-4">
-        <h2 id="workload-heading" className="text-xl font-semibold">
-          Your workload
-        </h2>
-        <Suspense fallback={<WorkloadFormSkeleton />}>
-          <WorkloadForm />
-        </Suspense>
-      </section>
+      <Suspense fallback={<WorkloadFormSkeleton />}>
+        <WorkloadForm />
+      </Suspense>
     </main>
   );
 }

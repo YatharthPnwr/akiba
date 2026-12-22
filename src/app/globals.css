@@ -14,6 +14,9 @@
   --destructive: #b91c1c; /* 6.5:1 on white */
   --notice: #fefce8;
   --notice-foreground: #713f12;
+  /* Chart pair (dataviz reference palette, validated for colour blindness). */
+  --saving: #257de0;
+  --cost: #ec4647;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -30,6 +33,8 @@
     --destructive: #f87171;
     --notice: #292207;
     --notice-foreground: #fde68a;
+    --saving: #338ced;
+    --cost: #eb6263;
   }
 }
 
@@ -46,6 +51,8 @@
   --color-destructive: var(--destructive);
   --color-notice: var(--notice);
   --color-notice-foreground: var(--notice-foreground);
+  --color-saving: var(--saving);
+  --color-cost: var(--cost);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
