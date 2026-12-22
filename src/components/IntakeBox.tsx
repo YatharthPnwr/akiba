@@ -18,6 +18,7 @@ export const GUESS_LABELS: Record<GuessableField, string> = {
   quality: "quality bar",
   cachedPrefixShare: "repeated prefix",
   deferrableShare: "requests that can wait",
+  easyShare: "easy requests",
 };
 
 const EXAMPLES = [

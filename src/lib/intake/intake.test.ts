@@ -127,6 +127,17 @@ describe("extractWorkload", () => {
     expect(await extractWorkload("x", { ...base, fetch: replying({}, { status: 500 }) })).toEqual({ ok: false, error: "upstream" });
   });
 
+  it("rescues an answer the provider's strict check rejected, if our schema accepts it", async () => {
+    const generation = JSON.stringify({ lines: [rawLine({ estimated: ["easyShare", "mood"], easyShare: 0.7 })], unparsed: null });
+    const rejected = (failed: string) =>
+      vi.fn(async () =>
+        Response.json({ error: { code: "json_validate_failed", failed_generation: failed } }, { status: 400 }),
+      ) as unknown as typeof fetch;
+    const out = await extractWorkload("x", { ...base, fetch: rejected(generation) });
+    expect(out.ok && out.draft.lines[0].guessed).toEqual(["easyShare"]);
+    expect(await extractWorkload("x", { ...base, fetch: rejected("{broken") })).toEqual({ ok: false, error: "invalid_output" });
+  });
+
   it("gives up after the timeout", async () => {
     const hang = vi.fn(
       (_url: string, init: RequestInit) =>

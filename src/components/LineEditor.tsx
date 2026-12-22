@@ -66,7 +66,7 @@ export function LineEditor({
     `Easy ${easyText}`,
   ].join(" · ");
   // Open the fine-tune panel when something inside it was estimated, so the user sees it.
-  const openFineTune = guessed.includes("cachedPrefixShare") || guessed.includes("deferrableShare");
+  const openFineTune = guessed.some((f) => f === "cachedPrefixShare" || f === "deferrableShare" || f === "easyShare");
 
   return (
     <section

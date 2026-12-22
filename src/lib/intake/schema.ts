@@ -22,6 +22,7 @@ export const GUESSABLE_FIELDS = [
   "quality",
   "cachedPrefixShare",
   "deferrableShare",
+  "easyShare",
 ] as const;
 export type GuessableField = (typeof GUESSABLE_FIELDS)[number];
 
@@ -186,8 +187,10 @@ export function toDraft(raw: unknown, makeId: () => string): IntakeDraft | null 
       alreadyCaching: r.alreadyCaching,
       alreadyBatching: r.alreadyBatching,
     };
+    // A missing easy share is not a guess: the engine's task default applies and the form shows it.
     const easy = share(r.easyShare);
     if (easy !== null) line.easyShare = easy;
+    else guessed.delete("easyShare");
 
     return { line, guessed: GUESSABLE_FIELDS.filter((f) => guessed.has(f)), ...(note ? { note } : {}) };
   });

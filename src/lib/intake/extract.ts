@@ -74,6 +74,14 @@ export async function extractWorkload(description: string, options: ExtractOptio
   }
 
   if (response.status === 429) return { ok: false, error: "busy" };
+  if (response.status === 400) {
+    // Groq checks strict output after generating it and rejects the whole answer
+    // over one stray value. Our own schema is more forgiving (it drops unknown
+    // "estimated" entries, clamps numbers), so give the rejected answer that chance.
+    const salvaged = await salvage(response, makeId);
+    if (salvaged) return salvaged;
+    return { ok: false, error: "invalid_output" };
+  }
   if (!response.ok) {
     console.error("intake: provider returned", response.status, await response.text().catch(() => ""));
     return { ok: false, error: "upstream" };
@@ -100,6 +108,26 @@ export async function extractWorkload(description: string, options: ExtractOptio
 
   const draft = toDraft(raw, makeId);
   if (!draft) return { ok: false, error: "invalid_output" };
+  if (draft.lines.length === 0) return { ok: false, error: "no_workload" };
+  return { ok: true, draft };
+}
+
+/** Run a json_validate_failed answer through our own validation; null if it isn't one or doesn't pass. */
+async function salvage(response: Response, makeId: () => string): Promise<IntakeResult | null> {
+  const text = await response.text().catch(() => "");
+  let generation: unknown;
+  try {
+    const body = JSON.parse(text) as { error?: { code?: string; failed_generation?: unknown } };
+    if (body.error?.code !== "json_validate_failed") {
+      console.error("intake: provider returned 400", text);
+      return null;
+    }
+    generation = JSON.parse(String(body.error.failed_generation));
+  } catch {
+    return null;
+  }
+  const draft = toDraft(generation, makeId);
+  if (!draft) return null;
   if (draft.lines.length === 0) return { ok: false, error: "no_workload" };
   return { ok: true, draft };
 }

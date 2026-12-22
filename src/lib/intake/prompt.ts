@@ -4,7 +4,7 @@ import { CATALOG, PROVIDER_NAMES } from "@/lib/pricing/catalog";
 export const MAX_DESCRIPTION_CHARS = 2_000;
 
 /** Bump when the prompt changes; PROMPTS.md records each version and why. */
-export const PROMPT_VERSION = "intake-v1";
+export const PROMPT_VERSION = "intake-v2";
 
 const MODEL_LIST = CATALOG.map(
   (m) => `- ${m.id}: ${PROVIDER_NAMES[m.provider]} ${m.name}${m.legacy ? " (older)" : ""}`,
@@ -29,7 +29,7 @@ For each line:
   - modelMatch "none": the text names no model, or one with no listed family (e.g. a self-hosted model). Set modelId to null.
   - modelMention: the model name as the text wrote it, or null if none.
 - requestsPerMonth: LLM calls per month. Convert: per day x 30, per week x 4.3, per hour x 720. "2k users sending 5 messages a day" is 2000 x 5 x 30 = 300000. Null if there's no clue at all.
-- inputTokens / outputTokens: average tokens per call. Convert words x 1.3, one page = about 500 tokens. Include system prompt and retrieved context in input. Null if there's no clue.
+- inputTokens / outputTokens: average tokens per call. Convert words x 1.3, one page = about 500 tokens. Input includes the system prompt, retrieved context and, for chat, the earlier messages resent with each call. A "long system prompt" is about 2,000 tokens on its own. Null if there's no clue.
 - taskType: chat (conversation, support), extraction (classification, tagging, parsing into fields), summarisation, code, rag (answers grounded in the company's documents), agentic (multi-step tool use).
 - quality: "frontier" if they say answers must be the best or errors are costly; "cheapest" if they say cheap or good-enough-is-fine is the priority; "good_enough" if they say quality matters but isn't critical. Null if there's no clue.
 - cachedPrefixShare: share (0 to 1) of each call's input that is identical every time, like a long system prompt or fixed examples. Null if no clue.
