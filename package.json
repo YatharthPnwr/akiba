@@ -11,6 +11,7 @@
     "test": "vitest run",
     "pricing:docs": "node --experimental-strip-types --no-warnings scripts/pricing-docs.ts",
     "tiers:docs": "node --experimental-strip-types --no-warnings scripts/tiers-docs.ts",
+    "prompts:docs": "UPDATE_PROMPTS_DOC=1 vitest run src/lib/intake/prompts-doc.test.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"
   },

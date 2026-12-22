@@ -47,6 +47,9 @@ describe("intake output validation", () => {
     expect(d.line.modelId).toBe("openai/gpt-6.2-sol");
     expect(d.guessed).toContain("modelId");
     expect(d.note).toMatch(/GPT-9 Ultra/);
+
+    const unnamed = toDraft({ lines: [rawLine({ modelId: null, modelMatch: "none", modelMention: null })], unparsed: null }, makeId);
+    expect(unnamed!.lines[0].note).toMatch(/No model named/);
   });
 
   it("clamps out-of-range numbers and reads 60 as 60%", () => {
@@ -73,7 +76,7 @@ describe("intake output validation", () => {
       makeId,
     );
     const [d] = draft!.lines;
-    expect(d.line.inputTokens).toBe(1_000);
+    expect(d.line.inputTokens).toBe(1_500); // the chat default
     expect(d.guessed).toEqual(["inputTokens", "quality", "cachedPrefixShare"]);
   });
 

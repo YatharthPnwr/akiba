@@ -126,6 +126,19 @@ export interface IntakeDraft {
   unparsed?: string;
 }
 
+/**
+ * Token sizes used when the description gives no clue, by task type. Stated
+ * assumptions (see DEVLOG 2026-12-22), always marked as estimated in the UI.
+ */
+export const DEFAULT_TOKENS: Record<WorkloadLine["taskType"], { input: number; output: number }> = {
+  chat: { input: 1_500, output: 300 },
+  extraction: { input: 500, output: 30 },
+  summarisation: { input: 3_000, output: 300 },
+  code: { input: 2_000, output: 500 },
+  rag: { input: 3_000, output: 400 },
+  agentic: { input: 4_000, output: 800 },
+};
+
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
 /** A whole number within bounds, or null if missing or not finite. */
@@ -159,6 +172,8 @@ export function toDraft(raw: unknown, makeId: () => string): IntakeDraft | null 
     if (!knownModel || r.modelMatch !== "exact") guessed.add("modelId");
     if (!knownModel && r.modelMention) {
       note = `We don't price "${r.modelMention.slice(0, 40)}" yet, so this line uses a stand-in model. Pick the closest one.`;
+    } else if (!knownModel) {
+      note = "No model named, so this line uses a stand-in. Pick the one you use.";
     } else if (knownModel && r.modelMatch === "closest" && r.modelMention) {
       note = `"${r.modelMention.slice(0, 40)}" matched to the closest model we price. Check it's right.`;
     }
@@ -173,13 +188,14 @@ export function toDraft(raw: unknown, makeId: () => string): IntakeDraft | null 
     }
 
     const label = r.label.trim().slice(0, LIMITS.labelLength);
+    const tokens = DEFAULT_TOKENS[r.taskType as WorkloadLine["taskType"]];
     const line: WorkloadLine = {
       id: base.id,
       ...(label ? { label } : {}),
       modelId: knownModel ? (r.modelId as string) : base.modelId,
       requestsPerMonth: pick("requestsPerMonth", count(r.requestsPerMonth, 0, LIMITS.requestsPerMonth), base.requestsPerMonth),
-      inputTokens: pick("inputTokens", count(r.inputTokens, 1, LIMITS.inputTokens), base.inputTokens),
-      outputTokens: pick("outputTokens", count(r.outputTokens, 1, LIMITS.outputTokens), base.outputTokens),
+      inputTokens: pick("inputTokens", count(r.inputTokens, 1, LIMITS.inputTokens), tokens.input),
+      outputTokens: pick("outputTokens", count(r.outputTokens, 1, LIMITS.outputTokens), tokens.output),
       taskType: r.taskType as WorkloadLine["taskType"],
       quality: pick("quality", r.quality, base.quality),
       cachedPrefixShare: pick("cachedPrefixShare", share(r.cachedPrefixShare), 0),
