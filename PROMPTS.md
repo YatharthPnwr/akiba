@@ -12,7 +12,7 @@ Akiba uses an LLM in exactly one place: turning a plain-English description of s
 | Settings | `reasoning_effort: "low"`, `include_reasoning: false`, `max_completion_tokens: 4000`, `temperature: 0`, 20 s timeout |
 | Code | `src/lib/intake/prompt.ts`, `schema.ts`, `extract.ts`; route `src/app/api/intake/route.ts` |
 
-**Why a free model.** Akiba is a free tool. A free plan means no card, nothing to cap in dollars, and no bill if someone scripts the endpoint. The risk that is left is using up the plan's daily quota, so the route caps calls per visitor (8 an hour) and for everyone (150 a day). Groq was chosen over Google's free Gemini tier because Google's pricing page says free-tier content is "used to improve our products", which is wrong for visitors' workload details; Groq's data page says inference inputs are not retained by default.
+**Why a free model.** Akiba is a free tool. A free plan means no card, nothing to cap in dollars, and no bill if someone scripts the endpoint. The risk that is left is using up the plan's daily quota, so the route caps calls per visitor (15 an hour) and for everyone (150 a day). Groq was chosen over Google's free Gemini tier because Google's pricing page says free-tier content is "used to improve our products", which is wrong for visitors' workload details; Groq's data page says inference inputs are not retained by default.
 
 **Why gpt-oss-120b.** It is one of the few free models with strict JSON-schema output on Groq, and the task needs arithmetic ("2,000 chats a day, 4 messages each") that small models get wrong more often. Low reasoning effort keeps answers at about 1.5 seconds.
 
@@ -82,7 +82,7 @@ Changes in v3:
 Known limits: answers can vary between runs, and the conversions are rules of thumb. That is why every estimated field stays marked and editable instead of being presented as exact.
 
 <!-- generated:prompt:start -->
-### System prompt (`intake-v4`)
+### System prompt (`intake-v5`)
 
 The user's text (at most 2,000 characters) is sent as the user turn, wrapped in `<workload_description>` tags.
 
@@ -100,8 +100,9 @@ For each line:
 - label: 2 to 5 words naming the feature, e.g. "Support chatbot".
 - modelId: one id from the model list below. Self-hosted or open models we don't list (e.g. Llama on their own GPUs) are modelMatch "none".
   - modelMatch "exact": the text names this model (or an unambiguous alias, e.g. "4o mini" is openai/gpt-4o-mini).
-  - modelMatch "closest": the text names a family or version we don't list exactly (e.g. "Claude Sonnet" with no version, "GPT-4"). Pick the newest listed model in that family.
-  - modelMatch "none": the text names no model, or one with no listed family (e.g. a self-hosted model). Set modelId to null.
+  - modelMatch "closest": the text names a family or version we don't list exactly (e.g. "Claude Sonnet" with no version, "GPT-4"). Pick the newest listed model in that family. If we list the provider but not that family (e.g. "Gemini Pro"), pick the provider's current model of the same size: its flagship for Pro, Opus or Large, its smallest for Mini, Nano or Lite.
+  - If a feature names no model but the text names one for another feature, assume the same model: "closest", with that modelMention, and list modelId in estimated.
+  - modelMatch "none": the text names no model at all, or one from a provider we don't list (e.g. a self-hosted model). Set modelId to null.
   - modelMention: the model name as the text wrote it, or null if none.
 - requestsPerMonth: LLM calls per month, counting one call for every item handled, not one per run of a job. "A nightly job that tags 200k tickets" is 200000 x 30 = 6000000, never 30. Only a job that writes one single report per run is one call per run. Convert: per day x 30, per week x 4.3, per hour x 720 if it runs around the clock, but per hour x 176 if only during working hours (8 hours x 22 days). "2k users sending 5 messages a day" is 2000 x 5 x 30 = 300000. Null if there's no clue at all.
 - inputTokens / outputTokens: average tokens per call. Convert words x 1.3, one page = about 500 tokens. Input includes the system prompt, retrieved context and, for chat, the earlier messages resent with each call. A "long system prompt" is about 2,000 tokens on its own. Even a "short" prompt carries instructions, so never go below 150 input tokens. Null if there's no clue.
@@ -122,33 +123,33 @@ Two lines:
 2. label "Nightly ticket summaries", modelId "anthropic/claude-haiku-5-5", modelMatch "closest", modelMention "Claude Haiku", requestsPerMonth 24000 (800 tickets x 30, one call per ticket), inputTokens null, outputTokens null, taskType "summarisation", quality null, cachedPrefixShare null, deferrableShare 1, easyShare null, alreadyCaching false, alreadyBatching false, estimated [].
 unparsed: null
 
-## Model list (id: name)
-- openai/gpt-6.3-astra: OpenAI GPT-6.3 Astra
-- openai/gpt-6.2-sol: OpenAI GPT-6.2 Sol
-- openai/gpt-6-luna: OpenAI GPT-6 Luna
-- openai/gpt-4o: OpenAI GPT-4o (older)
-- openai/gpt-4o-mini: OpenAI GPT-4o mini (older)
-- openai/gpt-5.4-mini: OpenAI GPT-5.4 mini (older)
-- anthropic/claude-fable-5-2: Anthropic Claude Fable 5.2
-- anthropic/claude-opus-5-6: Anthropic Claude Opus 5.6
-- anthropic/claude-sonnet-5-6: Anthropic Claude Sonnet 5.6
-- anthropic/claude-haiku-5-5: Anthropic Claude Haiku 5.5
-- anthropic/claude-opus-5-5: Anthropic Claude Opus 5.5 (older)
-- anthropic/claude-sonnet-5-5: Anthropic Claude Sonnet 5.5 (older)
-- anthropic/claude-sonnet-4-6: Anthropic Claude Sonnet 4.6 (older)
-- anthropic/claude-haiku-4-5: Anthropic Claude Haiku 4.5 (older)
-- google/gemini-4-carbon: Google (Gemini) Gemini Carbon
-- google/gemini-helium: Google (Gemini) Gemini Helium
-- google/gemini-3.8-flash: Google (Gemini) Gemini 3.8 Flash
-- google/gemini-3.5-flash-lite: Google (Gemini) Gemini 3.5 Flash-Lite
-- mistral/mistral-large-4: Mistral Mistral Large 4
-- mistral/mistral-small-4: Mistral Mistral Small 4
-- mistral/ministral-3-3b: Mistral Ministral 3 (3B)
-- deepseek/deepseek-v4-pro: DeepSeek DeepSeek V4 Pro
-- deepseek/deepseek-flash: DeepSeek DeepSeek V4.1 Flash
-- groq/gpt-oss-120b: Groq (open-weight models) GPT OSS 120B (on Groq)
-- groq/qwen3.8-27b: Groq (open-weight models) Qwen3.8 27B (on Groq)
-- groq/gpt-oss-20b: Groq (open-weight models) GPT OSS 20B (on Groq)
+## Model list (id: name, size)
+- openai/gpt-6.3-astra: OpenAI GPT-6.3 Astra, flagship
+- openai/gpt-6.2-sol: OpenAI GPT-6.2 Sol, mid
+- openai/gpt-6-luna: OpenAI GPT-6 Luna, small
+- openai/gpt-4o: OpenAI GPT-4o, flagship (older)
+- openai/gpt-4o-mini: OpenAI GPT-4o mini, small (older)
+- openai/gpt-5.4-mini: OpenAI GPT-5.4 mini, small (older)
+- anthropic/claude-fable-5-2: Anthropic Claude Fable 5.2, flagship
+- anthropic/claude-opus-5-6: Anthropic Claude Opus 5.6, flagship
+- anthropic/claude-sonnet-5-6: Anthropic Claude Sonnet 5.6, mid
+- anthropic/claude-haiku-5-5: Anthropic Claude Haiku 5.5, small
+- anthropic/claude-opus-5-5: Anthropic Claude Opus 5.5, flagship (older)
+- anthropic/claude-sonnet-5-5: Anthropic Claude Sonnet 5.5, mid (older)
+- anthropic/claude-sonnet-4-6: Anthropic Claude Sonnet 4.6, mid (older)
+- anthropic/claude-haiku-4-5: Anthropic Claude Haiku 4.5, small (older)
+- google/gemini-4-carbon: Google (Gemini) Gemini Carbon, flagship
+- google/gemini-helium: Google (Gemini) Gemini Helium, mid
+- google/gemini-3.8-flash: Google (Gemini) Gemini 3.8 Flash, mid
+- google/gemini-3.5-flash-lite: Google (Gemini) Gemini 3.5 Flash-Lite, small
+- mistral/mistral-large-4: Mistral Mistral Large 4, flagship
+- mistral/mistral-small-4: Mistral Mistral Small 4, mid
+- mistral/ministral-3-3b: Mistral Ministral 3 (3B), small
+- deepseek/deepseek-v4-pro: DeepSeek DeepSeek V4 Pro, flagship
+- deepseek/deepseek-flash: DeepSeek DeepSeek V4.1 Flash, small
+- groq/gpt-oss-120b: Groq (open-weight models) GPT OSS 120B (on Groq), flagship
+- groq/qwen3.8-27b: Groq (open-weight models) Qwen3.8 27B (on Groq), mid
+- groq/gpt-oss-20b: Groq (open-weight models) GPT OSS 20B (on Groq), small
 ````
 
 ### Output schema (strict JSON Schema)

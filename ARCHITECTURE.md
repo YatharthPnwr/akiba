@@ -76,7 +76,7 @@ Tagging a ticket is mostly routine, while a wrong step early in an agent's run s
 
 | Risk | Limit |
 | --- | --- |
-| One visitor sending a lot | 8 descriptions an hour per IP (stored as a salted hash) |
+| One visitor sending a lot | 15 descriptions an hour per IP (stored as a salted hash) |
 | Many visitors, or a script | 150 calls a day for everyone, counted in Postgres |
 | A very long input | 2,000 characters |
 | A very long answer | 4,000 output tokens |

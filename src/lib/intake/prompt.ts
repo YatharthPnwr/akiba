@@ -4,10 +4,10 @@ import { CATALOG, PROVIDER_NAMES } from "@/lib/pricing/catalog";
 export const MAX_DESCRIPTION_CHARS = 2_000;
 
 /** Bump when the prompt changes; PROMPTS.md records each version and why. */
-export const PROMPT_VERSION = "intake-v4";
+export const PROMPT_VERSION = "intake-v5";
 
 const MODEL_LIST = CATALOG.map(
-  (m) => `- ${m.id}: ${PROVIDER_NAMES[m.provider]} ${m.name}${m.legacy ? " (older)" : ""}`,
+  (m) => `- ${m.id}: ${PROVIDER_NAMES[m.provider]} ${m.name}, ${m.size}${m.legacy ? " (older)" : ""}`,
 ).join("\n");
 
 /**
@@ -27,8 +27,9 @@ For each line:
 - label: 2 to 5 words naming the feature, e.g. "Support chatbot".
 - modelId: one id from the model list below. Self-hosted or open models we don't list (e.g. Llama on their own GPUs) are modelMatch "none".
   - modelMatch "exact": the text names this model (or an unambiguous alias, e.g. "4o mini" is openai/gpt-4o-mini).
-  - modelMatch "closest": the text names a family or version we don't list exactly (e.g. "Claude Sonnet" with no version, "GPT-4"). Pick the newest listed model in that family.
-  - modelMatch "none": the text names no model, or one with no listed family (e.g. a self-hosted model). Set modelId to null.
+  - modelMatch "closest": the text names a family or version we don't list exactly (e.g. "Claude Sonnet" with no version, "GPT-4"). Pick the newest listed model in that family. If we list the provider but not that family (e.g. "Gemini Pro"), pick the provider's current model of the same size: its flagship for Pro, Opus or Large, its smallest for Mini, Nano or Lite.
+  - If a feature names no model but the text names one for another feature, assume the same model: "closest", with that modelMention, and list modelId in estimated.
+  - modelMatch "none": the text names no model at all, or one from a provider we don't list (e.g. a self-hosted model). Set modelId to null.
   - modelMention: the model name as the text wrote it, or null if none.
 - requestsPerMonth: LLM calls per month, counting one call for every item handled, not one per run of a job. "A nightly job that tags 200k tickets" is 200000 x 30 = 6000000, never 30. Only a job that writes one single report per run is one call per run. Convert: per day x 30, per week x 4.3, per hour x 720 if it runs around the clock, but per hour x 176 if only during working hours (8 hours x 22 days). "2k users sending 5 messages a day" is 2000 x 5 x 30 = 300000. Null if there's no clue at all.
 - inputTokens / outputTokens: average tokens per call. Convert words x 1.3, one page = about 500 tokens. Input includes the system prompt, retrieved context and, for chat, the earlier messages resent with each call. A "long system prompt" is about 2,000 tokens on its own. Even a "short" prompt carries instructions, so never go below 150 input tokens. Null if there's no clue.
@@ -49,7 +50,7 @@ Two lines:
 2. label "Nightly ticket summaries", modelId "anthropic/claude-haiku-5-5", modelMatch "closest", modelMention "Claude Haiku", requestsPerMonth 24000 (800 tickets x 30, one call per ticket), inputTokens null, outputTokens null, taskType "summarisation", quality null, cachedPrefixShare null, deferrableShare 1, easyShare null, alreadyCaching false, alreadyBatching false, estimated [].
 unparsed: null
 
-## Model list (id: name)
+## Model list (id: name, size)
 ${MODEL_LIST}`;
 
 /** The user turn: the visitor's text, fenced as data. */

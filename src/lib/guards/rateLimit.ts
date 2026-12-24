@@ -9,8 +9,8 @@ export interface RateRule {
 
 export const RULES = {
   reports: { name: "reports", limit: 20, windowSeconds: 60 * 60 },
-  /** Per visitor: enough to try a few phrasings, not enough to drain the shared quota. */
-  intake: { name: "intake", limit: 8, windowSeconds: 60 * 60 },
+  /** Enough for a team behind one office IP to try a few phrasings. The daily cap below protects the quota. */
+  intake: { name: "intake", limit: 15, windowSeconds: 60 * 60 },
   leads: { name: "leads", limit: 5, windowSeconds: 60 * 60 },
 } as const satisfies Record<string, RateRule>;
 
