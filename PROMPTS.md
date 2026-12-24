@@ -103,7 +103,7 @@ The model list now also gives each model's size, so "Pro" or "Mini" can be match
 Known limits: answers can vary between runs, and the conversions are rules of thumb. That is why every estimated field stays marked and editable instead of being presented as exact.
 
 <!-- generated:prompt:start -->
-### System prompt (`intake-v6`)
+### System prompt (`intake-v7`)
 
 The user's text (at most 2,000 characters) is sent as the user turn, wrapped in `<workload_description>` tags.
 
@@ -124,10 +124,10 @@ For each line:
   - modelMatch "closest": the text names a family or version we don't list exactly (e.g. "Claude Sonnet" with no version, "GPT-4"). Pick the newest listed model in that family. If we list the provider but not that family (e.g. "Gemini Pro"), pick the provider's current model of the same size: its flagship for Pro, Opus or Large, its smallest for Mini, Nano or Lite.
   - If a feature names no model but the text names one for another feature, assume the same model: "closest", with that modelMention, and list modelId in estimated.
   - modelMatch "none": the text names no model at all, or one from a provider we don't list (e.g. a self-hosted model). Set modelId to null.
-  - modelMention: the model name as the text wrote it, or null if none.
+  - modelMention: the model name as the text wrote it, even when modelMatch is "none". Null only if the text names no model.
 - requestsPerMonth: LLM calls per month, counting one call for every item handled, not one per run of a job. "A nightly job that tags 200k tickets" is 200000 x 30 = 6000000, never 30. Only a job that writes one single report per run is one call per run. Convert: per day x 30, per week x 4.3, per hour x 720 if it runs around the clock, but per hour x 176 if only during working hours (8 hours x 22 days). "2k users sending 5 messages a day" is 2000 x 5 x 30 = 300000. Null if there's no clue at all.
 - inputTokens / outputTokens: average tokens per call. Convert words x 1.3, one page = about 500 tokens. Input includes the system prompt, retrieved context and, for chat, the earlier messages resent with each call. A "long system prompt" is about 2,000 tokens on its own. Even a "short" prompt carries instructions, so never go below 150 input tokens. Null if there's no clue.
-- taskType: chat (conversation, support), extraction (classification, tagging, parsing into fields), summarisation, code, rag (answers grounded in the company's documents), agentic (multi-step tool use). Judge by what the calls do for their user, not by how the product was built: a chatbot that recommends plans is chat, even if the text talks about coding it. Use code only when the calls write or review source code.
+- taskType: chat (conversation, support), extraction (classification, tagging, parsing into fields), summarisation, code, rag (answers grounded in the company's documents), agentic (multi-step tool use, and anything the text calls an agent, such as a browser agent, even when it is used for testing). Judge by what the calls do for their user, not by how the product was built: a chatbot that recommends plans is chat, even if the text talks about coding it. Use code only when the calls write or review source code.
 - quality: "frontier" if they say answers must be the best or errors are costly; "cheapest" if they say cheap or good-enough-is-fine is the priority; "good_enough" if they say quality matters but isn't critical. Null if there's no clue.
 - cachedPrefixShare: share (0 to 1) of each call's input that was already sent before: a long system prompt, fixed examples, or earlier chat messages resent with each call. If the text mentions any of these, never answer 0 or null: estimate it and list it in estimated. A long system prompt in a 6,000-token call is 2000 / 6000 = 0.33. Resent chat history is about 0.5. Null only if there is no such clue.
 - deferrableShare: share (0 to 1) of calls that can wait hours, e.g. nightly jobs, backfills, reports = 1. Live chat = 0. Agentic = 0 even if it runs at night, because each step waits for the one before it. Null if no clue.

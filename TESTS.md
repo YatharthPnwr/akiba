@@ -1,6 +1,6 @@
 # Tests
 
-155 automated tests in 21 files. 64 cover the cost engine and 16 cover validating LLM output (the brief asks for at least 5 and 2).
+159 automated tests in 22 files. 64 cover the cost engine and 16 cover validating LLM output (the brief asks for at least 5 and 2).
 
 ## Run them
 
@@ -32,6 +32,7 @@ They need no API keys, database or network. The same command runs on every push,
 | [`src/lib/guards/rateLimit.test.ts`](src/lib/guards/rateLimit.test.ts) | 4 | Rate limits per visitor and for everyone, and that no raw IP is stored |
 | [`src/lib/reports/create.test.ts`](src/lib/reports/create.test.ts) | 4 | Saving a report recalculates it on the server and ignores numbers sent by the browser |
 | [`src/lib/leads/create.test.ts`](src/lib/leads/create.test.ts) | 4 | The lead form: validation, the spend band, the bot trap, and that nothing is stored on an error |
+| [`src/lib/email/report.test.ts`](src/lib/email/report.test.ts) | 4 | The report email: the link goes to the right person, nothing is sent without a key and a sender, a refusal never loses the lead, and a small bill isn't promised savings |
 | [`src/lib/results/present.test.ts`](src/lib/results/present.test.ts) | 19 | The shrinking-bill chart, the before and after pictures, trade-off wording, and receipt lines that add up to the cent |
 | [`src/lib/results/badge.test.ts`](src/lib/results/badge.test.ts) | 4 | What the savings pass shows |
 | [`src/lib/workload/lines.test.ts`](src/lib/workload/lines.test.ts) | 2 | The example bills: valid, and every step of "How it works" still saves |
@@ -212,6 +213,13 @@ The interface. I checked it with a scripted browser run and by hand on the live 
 - createLead > rejects a bad email or a request for nothing, and stores nothing
 - createLead > stores the optional spend band and rejects one that isn't on the list
 - createLead > pretends to accept a bot that filled the honeypot
+
+**`src/lib/email/report.test.ts`**
+
+- sendReportEmail > sends the report link to the person who asked for it
+- sendReportEmail > stays off without a key or a sender
+- sendReportEmail > says it wasn't sent when Resend refuses or can't be reached, instead of failing the lead
+- sendReportEmail > doesn't promise savings on a bill that is already fine
 
 **`src/lib/results/present.test.ts`**
 

@@ -1,13 +1,16 @@
 import { countHit, insertLead, insertReport } from "@/lib/db/queries";
+import { sendReportEmail } from "@/lib/email/report";
 import { allowRequest, RULES } from "@/lib/guards/rateLimit";
 import { createLead } from "@/lib/leads/create";
+import { siteUrl } from "@/lib/site";
 
 const MAX_BODY_BYTES = 64 * 1024;
 
 /**
  * Lead capture: { email, company?, role?, spendBand?, wantsCall, wantsPriceAlerts, lines }.
- * Saves the report and the lead; returns { slug } so the page can show the
- * report link. No email is sent (see README, "Known gaps").
+ * Saves the report and the lead, then emails the report link if a sender is
+ * set up. Returns { slug, emailed }, so the page can show the link and say
+ * whether it was sent as well.
  */
 export async function POST(request: Request) {
   try {
@@ -28,14 +31,22 @@ export async function POST(request: Request) {
       return Response.json({ error: "invalid_json", message: "The request wasn't valid JSON." }, { status: 400 });
     }
 
-    const out = await createLead(body, insertReport, insertLead);
+    let emailed = false;
+    // Only stored leads get a mail, so a bot caught by the honeypot can't use us to send any.
+    const out = await createLead(body, insertReport, async (lead) => {
+      await insertLead(lead);
+      emailed = await sendReportEmail(lead, new URL(`/r/${lead.reportSlug}`, siteUrl()).href, {
+        apiKey: process.env.RESEND_API_KEY,
+        from: process.env.EMAIL_FROM,
+      });
+    });
     if (!out.ok) {
       return Response.json(
         { error: "invalid", message: out.issues[0]?.message ?? "Some details aren't valid.", issues: out.issues },
         { status: 400 },
       );
     }
-    return Response.json({ slug: out.slug }, { status: 201 });
+    return Response.json({ slug: out.slug, emailed }, { status: 201 });
   } catch (error) {
     console.error("POST /api/leads failed", error);
     return Response.json(

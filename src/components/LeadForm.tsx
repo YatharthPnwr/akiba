@@ -32,7 +32,7 @@ const COPY: Record<EngineResult["flag"], { title: string; body: string; call: bo
 type State =
   | { kind: "idle" }
   | { kind: "saving" }
-  | { kind: "done"; url: string; email: string; call: boolean }
+  | { kind: "done"; url: string; email: string; call: boolean; emailed: boolean }
   | { kind: "error"; message: string };
 
 /** Optional lead capture after the results. The wording follows the result. */
@@ -65,12 +65,12 @@ export function LeadForm({ lines, flag }: { lines: readonly WorkloadLine[]; flag
           lines,
         }),
       });
-      const body = (await res.json().catch(() => ({}))) as { slug?: string; message?: string };
+      const body = (await res.json().catch(() => ({}))) as { slug?: string; emailed?: boolean; message?: string };
       if (!res.ok || !body.slug) {
         setState({ kind: "error", message: body.message ?? "We couldn't save your details. Please try again." });
         return;
       }
-      setState({ kind: "done", url: `${window.location.origin}/r/${body.slug}`, email, call: wantsCall });
+      setState({ kind: "done", url: `${window.location.origin}/r/${body.slug}`, email, call: wantsCall, emailed: body.emailed === true });
     } catch {
       setState({ kind: "error", message: "We couldn't reach the server. Check your connection and try again." });
     }
@@ -98,7 +98,7 @@ export function LeadForm({ lines, flag }: { lines: readonly WorkloadLine[]; flag
             <a href={state.url} className="font-medium text-foreground underline underline-offset-4">
               {state.url.replace(/^https?:\/\//, "")}
             </a>
-            . Keep the link: we don&apos;t email it yet.
+            . {state.emailed ? "We've emailed you the link too." : "Keep the link: we don't email it yet."}
           </p>
         </div>
       ) : (

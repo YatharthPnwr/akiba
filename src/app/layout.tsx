@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Dela_Gothic_One, Geist, Geist_Mono } from "next/font/google";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,13 +19,6 @@ const delaGothic = Dela_Gothic_One({
   weight: "400",
   subsets: ["latin"],
 });
-
-/** Absolute base for OG image URLs: APP_URL if set, else Vercel's production URL. */
-function siteUrl(): URL {
-  if (process.env.APP_URL) return new URL(process.env.APP_URL);
-  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return new URL(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`);
-  return new URL("http://localhost:3000");
-}
 
 export const metadata: Metadata = {
   metadataBase: siteUrl(),

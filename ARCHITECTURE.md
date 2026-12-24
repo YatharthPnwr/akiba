@@ -24,6 +24,7 @@ flowchart TB
 
   GROQ[Groq<br/>gpt-oss-120b]
   DB[(Neon Postgres, iad1<br/>reports, leads, rate_limits)]
+  RESEND[Resend<br/>off until a sender is set]
 
   BOX -->|text| INTAKE
   INTAKE -->|rate limit, daily cap| DB
@@ -34,6 +35,7 @@ flowchart TB
   STORE --> ENGINE1 --> PAGE
   PAGE -->|lines only| REPORTS --> ENGINE2 --> DB
   PAGE -->|email and lines| LEADS --> ENGINE2
+  LEADS -.->|report link| RESEND
   DB --> SHARE
 ```
 
@@ -44,12 +46,12 @@ flowchart TB
 3. **We check the answer again.** Zod validates the shape, numbers are clamped to the form's limits, unknown models are replaced with a note, and nulls get stated defaults. Every value we or the model guessed is marked.
 4. **The visitor reviews it.** Estimates are highlighted and nothing is priced until they confirm. If any earlier step fails, they get a specific message and the form, which does everything the description box does.
 5. **The engine prices it in the browser.** For each line it tries four plans (stay, switch model, route easy requests, or switch and route), applies caching, batch pricing and Meterline's 20% to each, and keeps the cheapest. Each saving is measured on what the step before left, so the savings add up exactly to the total.
-6. **Saving sends only the lines.** The server runs the same engine and stores its own result, so nobody can share a report with made-up numbers. The report gets a random 12-character address.
+6. **Saving sends only the lines.** The server runs the same engine and stores its own result, so nobody can share a report with made-up numbers. The report gets a random 12-character address. Leaving an email saves the report the same way, then stores the lead and sends the link through Resend. If sending is off or fails, the lead is kept and the page shows the link.
 7. **The shared page is read-only.** It reads from `reports`, which has no email or company column. Those are in `leads`, and no page reads that table. It opens as a poster with the savings pass and charts, because that is what gets shared; the reasons and every step are behind "See the full plan".
 
 ## The lever order
 
-Model switch, then routing, caching, batch, and Meterline's commit last. The model comes first because it decides every price after it: a caching saving on a model you're about to leave isn't real. Batch follows caching because some providers don't allow both, so the engine has to know what caching already saved. The commit is a percentage of whatever is left, so it can only be last.
+Model switch, then routing, caching, batch, and Meterline's commit last. The model comes first because it decides every price after it: a caching saving on a model you're about to leave isn't real. Batch follows caching because some providers don't allow both, so the engine has to know what caching already saved. Agents never get a batch saving, because each of their steps waits for the one before it. The commit is a percentage of whatever is left, so it can only be last.
 
 ### The routing split we assume
 
