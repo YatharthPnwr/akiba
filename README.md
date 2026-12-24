@@ -4,13 +4,15 @@
 
 **Try it: [akiba-livid.vercel.app](https://akiba-livid.vercel.app)** · **[Watch the 1-minute demo](https://akiba-livid.vercel.app/demo.mp4)** ([file in this repo](public/demo.mp4))
 
-[![Akiba's home page: a box to describe your usage, next to a receipt of an example bill](docs/screenshots/landing.png)](https://akiba-livid.vercel.app)
+[![Akiba's home page: a box to describe your usage, next to a receipt where the old model is crossed out and a cheaper one takes its place](docs/screenshots/landing.png)](https://akiba-livid.vercel.app)
 
 | Check what it understood | See the plan |
 | --- | --- |
-| ![The review step, with estimated values highlighted and nothing priced yet](docs/screenshots/review.png) | ![The results: yearly saving, what each change contributes, and a plan for each line](docs/screenshots/results.png) |
+| ![The review step, with estimated values highlighted and nothing priced yet](docs/screenshots/review.png) | ![The results: the yearly saving, a bill that shrinks step by step, and today's model crossed out next to its replacement](docs/screenshots/results.png) |
 | **Share the report** | **What the link looks like when posted** |
-| ![A public report page with the plan and no personal details](docs/screenshots/report.png) | ![The link preview image: the saving on the left, a receipt on the right](docs/screenshots/share-image.png) |
+| ![A public report page with the plan and no personal details](docs/screenshots/report.png) | ![The link preview image: the saving and the model swap on the left, a receipt on the right](docs/screenshots/share-image.png) |
+
+![How it works: five drawings, cheaper model, routing, caching, batch and the 20% commit, over one bill that falls from $3,200 to $503](docs/screenshots/how-it-works.png)
 
 ## Quick start
 
