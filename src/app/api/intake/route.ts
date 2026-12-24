@@ -8,6 +8,7 @@ const STATUS: Record<IntakeFailure, number> = {
   empty: 400,
   too_long: 413,
   rate_limited: 429,
+  daily_cap: 503,
   busy: 503,
   timeout: 504,
   invalid_output: 502,
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
     if (text.length > MAX_DESCRIPTION_CHARS) return fail("too_long");
 
     if (!(await allowRequest(request.headers, RULES.intake, countHit))) return fail("rate_limited");
-    if (!(await allowGlobal(intakeDailyRule(), countHit))) return fail("busy");
+    if (!(await allowGlobal(intakeDailyRule(), countHit))) return fail("daily_cap");
 
     const out = await extractWorkload(text.trim(), { apiKey, model: process.env.INTAKE_MODEL || undefined });
     if (!out.ok) return fail(out.error);

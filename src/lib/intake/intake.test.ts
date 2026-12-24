@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { extractWorkload } from "./extract";
+import { BACKUP_INTAKE_MODEL, DEFAULT_INTAKE_MODEL, extractWorkload } from "./extract";
 import { userMessage } from "./prompt";
 import { toDraft } from "./schema";
 
@@ -140,6 +140,18 @@ describe("extractWorkload", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await extractWorkload("x", { ...base, fetch: replying({}, { status: 429 }) })).toEqual({ ok: false, error: "busy" });
     expect(await extractWorkload("x", { ...base, fetch: replying({}, { status: 500 }) })).toEqual({ ok: false, error: "upstream" });
+  });
+
+  it("asks the backup model when the main one is over its per-minute limit", async () => {
+    const good = replying({ lines: [rawLine()], unparsed: null });
+    const asked: string[] = [];
+    const fetch = vi.fn(async (url: string, init: RequestInit) => {
+      asked.push(JSON.parse(init.body as string).model);
+      return asked.length === 1 ? new Response("{}", { status: 429 }) : good(url, init);
+    }) as unknown as typeof globalThis.fetch;
+    const out = await extractWorkload("support bot on 4o", { ...base, fetch });
+    expect(out.ok).toBe(true);
+    expect(asked).toEqual([DEFAULT_INTAKE_MODEL, BACKUP_INTAKE_MODEL]);
   });
 
   it("rescues an answer the provider's strict check rejected, if our schema accepts it", async () => {

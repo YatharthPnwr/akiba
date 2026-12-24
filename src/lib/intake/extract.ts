@@ -8,6 +8,8 @@ import { SYSTEM_PROMPT, userMessage } from "./prompt";
  */
 export const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 export const DEFAULT_INTAKE_MODEL = "openai/gpt-oss-120b";
+/** Takes over when the main model's per-minute quota is full. Groq counts each model separately. */
+export const BACKUP_INTAKE_MODEL = "openai/gpt-oss-20b";
 
 /** Every way intake can fail. Each maps to its own message, then the manual form. */
 export type IntakeFailure =
@@ -15,6 +17,7 @@ export type IntakeFailure =
   | "empty"
   | "too_long"
   | "rate_limited"
+  | "daily_cap"
   | "busy"
   | "timeout"
   | "invalid_output"
@@ -26,6 +29,7 @@ export type IntakeResult = { ok: true; draft: IntakeDraft } | { ok: false; error
 export interface ExtractOptions {
   apiKey: string;
   model?: string;
+  /** For both attempts together. */
   timeoutMs?: number;
   /** Injected so tests never call the network. */
   fetch?: typeof fetch;
@@ -44,13 +48,13 @@ export async function extractWorkload(description: string, options: ExtractOptio
     makeId = () => crypto.randomUUID(),
   } = options;
 
-  let response: Response;
-  try {
-    response = await doFetch(GROQ_URL, {
+  const signal = AbortSignal.timeout(timeoutMs);
+  const ask = (modelId: string) =>
+    doFetch(GROQ_URL, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({
-        model,
+        model: modelId,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: userMessage(description) },
@@ -64,8 +68,13 @@ export async function extractWorkload(description: string, options: ExtractOptio
         max_completion_tokens: MAX_COMPLETION_TOKENS,
         temperature: 0,
       }),
-      signal: AbortSignal.timeout(timeoutMs),
+      signal,
     });
+
+  let response: Response;
+  try {
+    response = await ask(model);
+    if (response.status === 429 && model !== BACKUP_INTAKE_MODEL) response = await ask(BACKUP_INTAKE_MODEL);
   } catch (error) {
     const name = error instanceof Error ? error.name : "";
     if (name === "TimeoutError" || name === "AbortError") return { ok: false, error: "timeout" };

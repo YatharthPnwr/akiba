@@ -1,6 +1,6 @@
 # Tests
 
-138 automated tests in 20 files. 63 cover the cost engine and 12 cover validating LLM output (the brief asks for at least 5 and 2).
+139 automated tests in 20 files. 63 cover the cost engine and 13 cover validating LLM output (the brief asks for at least 5 and 2).
 
 ## Run them
 
@@ -25,7 +25,7 @@ They need no API keys, database or network. The same command runs on every push,
 | [`src/lib/engine/index.test.ts`](src/lib/engine/index.test.ts) | 10 | Choosing between the four plans, totals, and the efficient and high-savings flags |
 | [`src/lib/engine/properties.test.ts`](src/lib/engine/properties.test.ts) | 5 | **No double counting.** Five rules, each checked on 1,000 random workloads |
 | [`src/lib/engine/schema.test.ts`](src/lib/engine/schema.test.ts) | 7 | Rejecting unknown models, out-of-range numbers, extra fields and duplicate ids |
-| [`src/lib/intake/intake.test.ts`](src/lib/intake/intake.test.ts) | 12 | **Validating LLM output:** unknown models, bad numbers, missing values, the wrong shape, broken JSON, cut-off answers and timeouts. No network calls |
+| [`src/lib/intake/intake.test.ts`](src/lib/intake/intake.test.ts) | 13 | **Validating LLM output:** unknown models, bad numbers, missing values, the wrong shape, broken JSON, cut-off answers and timeouts. No network calls |
 | [`src/lib/intake/prompts-doc.test.ts`](src/lib/intake/prompts-doc.test.ts) | 1 | PROMPTS.md contains the prompt the code sends |
 | [`src/lib/pricing/catalog.test.ts`](src/lib/pricing/catalog.test.ts) | 3 | PRICING_SOURCES.md matches the catalog, and every price has a source and a date |
 | [`src/lib/tiers/tiers.test.ts`](src/lib/tiers/tiers.test.ts) | 10 | MODEL_TIERS.md matches the code, and every tier follows from its score |
@@ -160,6 +160,7 @@ The interface. I checked it with a scripted browser run and by hand on the live 
 - extractWorkload > returns draft lines for a good answer, sending strict JSON schema output
 - extractWorkload > falls back on invalid JSON, a cut-off answer, or no workload at all
 - extractWorkload > reports provider limits as busy and other provider errors as upstream
+- extractWorkload > asks the backup model when the main one is over its per-minute limit
 - extractWorkload > rescues an answer the provider's strict check rejected, if our schema accepts it
 - extractWorkload > gives up after the timeout
 

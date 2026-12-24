@@ -51,6 +51,20 @@ flowchart TB
 
 Model switch, then routing, caching, batch, and Meterline's commit last. The model comes first because it decides every price after it: a caching saving on a model you're about to leave isn't real. Batch follows caching because some providers don't allow both, so the engine has to know what caching already saved. The commit is a percentage of whatever is left, so it can only be last.
 
+### The routing split we assume
+
+Akiba can't see anyone's requests, so it assumes how many of them a small model could handle:
+
+| Task | Easy requests |
+| --- | --- |
+| Classification and extraction | 60% |
+| Summarisation | 40% |
+| Chat, RAG | 30% |
+| Code | 15% |
+| Agents | 0% |
+
+Tagging a ticket is mostly routine, while a wrong step early in an agent's run spoils everything after it. These are judgment calls, so the plan states the share it used and you can change it. If a description says something like "most questions are password resets", the intake suggests a share from that instead.
+
 ## Why this stack
 
 - **Next.js on Vercel:** the API key stays on the server, the pages arrive as HTML, share images are built in, and it's one repo to deploy. A separate backend would have added work without solving a problem I had.
@@ -67,6 +81,7 @@ Model switch, then routing, caching, batch, and Meterline's commit last. The mod
 | A very long input | 2,000 characters |
 | A very long answer | 4,000 output tokens |
 | A slow provider | 20-second timeout, then the form |
+| Groq's own limit, about two descriptions a minute per model | A second model (`gpt-oss-20b`) with its own limit takes over, then the form |
 | Anything else | `INTAKE_ENABLED=false` switches it off without a code change |
 
 The model runs on Groq's free plan, so the bill is $0. If that key ever moved to a paid plan at today's list price ($0.33 in, $0.71 out per million tokens), 150 calls at their maximum size would cost about $0.60 a day, against the brief's limit of $5. When the cap is reached, visitors see "We've hit today's limit for reading descriptions" and the form still works.
