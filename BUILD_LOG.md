@@ -118,7 +118,7 @@
 **Tomorrow:** Landing page polish, all remaining docs, a full check of the live site, then submit.
 
 ## Day 7 — 2026-12-24
-**Hours worked:** 2
+**Hours worked:** 1.5
 
 **Shipped today:**
 - Redesigned the whole site as a shop receipt: a landing page that starts with the description box, a results page, the shared report page and its preview image. Works on phones, in dark mode and with a keyboard only.
