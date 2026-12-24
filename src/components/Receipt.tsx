@@ -75,14 +75,12 @@ export function Receipt({ lines, result, title = "Your LLM bill", onHold = false
 
             <dl className="mt-4 flex flex-col gap-2.5 perforated pt-4">
               {shown.map((l, i) => (
-                <div key={l.lineId}>
-                  <div className="flex items-baseline justify-between gap-4">
-                    <dt className="min-w-0 truncate">{l.label || `Line ${i + 1}`}</dt>
-                    <dd className="shrink-0 tabular-nums">{formatUsd(lineCosts[i])}</dd>
-                  </div>
-                  <p className="truncate text-xs text-ink-muted">
+                <div key={l.lineId} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4">
+                  <dt className="truncate">{l.label || `Line ${i + 1}`}</dt>
+                  <dd className="tabular-nums">{formatUsd(lineCosts[i])}</dd>
+                  <dd className="col-span-2 truncate text-xs text-ink-muted">
                     {getModel(lines[i].modelId).name}, {formatCount(lines[i].requestsPerMonth)} requests
-                  </p>
+                  </dd>
                 </div>
               ))}
               {rest.length > 0 && (
