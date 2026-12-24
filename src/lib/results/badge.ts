@@ -2,10 +2,10 @@
  * What the savings badge (the card on the lanyard, its flat fallback and,
  * later, the share image) shows. Pure, so all three stay in step.
  */
-import { LEVER_ORDER, type EngineResult } from "@/lib/engine";
+import type { EngineResult } from "@/lib/engine";
 import type { WorkloadLine } from "@/lib/engine/types";
 import { formatUsdWhole } from "@/lib/format";
-import { LEVER_LABELS, savingsShare } from "./present";
+import { mainSwap, savingsShare } from "./present";
 
 export interface BadgeData {
   efficient: boolean;
@@ -16,8 +16,10 @@ export interface BadgeData {
   optimised: string;
   /** "93%" or "—" when today's bill is zero. */
   cut: string;
-  /** Name of the lever that saves the most, or null if none saves anything. */
-  topLever: string | null;
+  /** 0-1: how much of today's bill is left, for the bar. */
+  left: number;
+  /** Model ids for the line that saves the most: today's model, and what takes over. */
+  swap: { from: string; to: string[] };
   /** "Support chatbot +2 more". */
   workload: string;
   issued: string;
@@ -34,15 +36,6 @@ export function badgeData(result: EngineResult, lines: readonly WorkloadLine[], 
   const { totals, flag } = result;
   const share = savingsShare(totals.currentMonthly, totals.monthlySavings);
 
-  let topLever: string | null = null;
-  let best = 0.5; // Ignore levers worth less than 50 cents a month.
-  for (const lever of LEVER_ORDER) {
-    if (totals.byLever[lever] > best) {
-      best = totals.byLever[lever];
-      topLever = LEVER_LABELS[lever];
-    }
-  }
-
   const first = lines[0]?.label?.trim() || "Untitled line";
   const workload = lines.length > 1 ? `${first} +${lines.length - 1} more` : first;
   const efficient = flag === "efficient";
@@ -50,11 +43,12 @@ export function badgeData(result: EngineResult, lines: readonly WorkloadLine[], 
   return {
     efficient,
     headline: efficient ? formatUsdWhole(totals.currentMonthly) : formatUsdWhole(totals.annualSavings),
-    headlineCaption: efficient ? "a month, already well spent" : "saved a year on LLM spend",
+    headlineCaption: efficient ? "a month, already well spent" : "saved a year",
     today: `${formatUsdWhole(totals.currentMonthly)}/mo`,
     optimised: `${formatUsdWhole(totals.optimisedMonthly)}/mo`,
     cut: share === null ? "—" : `${Math.round(share * 100)}%`,
-    topLever,
+    left: share === null ? 1 : 1 - share,
+    swap: mainSwap(lines, result),
     workload,
     issued: issuedFormat.format(issuedOn),
   };

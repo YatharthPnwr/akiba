@@ -2,11 +2,11 @@
  * Pure helpers that turn engine output into what the results view shows.
  * Kept out of the components so they can be unit-tested.
  */
-import { LEVER_ORDER, type EngineResult } from "@/lib/engine";
+import { LEVER_ORDER, type EngineResult, type LineResult } from "@/lib/engine";
 import { tierFor, type Candidate } from "@/lib/engine/recommend";
 import type { LeverKey, Tier, TierTable, WorkloadLine } from "@/lib/engine/types";
 import { formatUsdWhole } from "@/lib/format";
-import { getModel, PROVIDER_NAMES } from "@/lib/pricing/catalog";
+import { getModel, PROVIDER_NAMES, type ModelPrice } from "@/lib/pricing/catalog";
 import { TIERS } from "@/lib/tiers/tiers";
 
 export const LEVER_LABELS: Record<LeverKey, string> = {
@@ -69,9 +69,9 @@ export function describeSaving(monthly: number): string {
 }
 
 /** Signed short label for a bar end: "+$90" saved or "-$12" added cost. */
-export function signedSaving(monthly: number): string {
-  if (Math.abs(monthly) < NOISE) return "$0";
-  return monthly > 0 ? `+${formatUsdWhole(monthly)}` : `-${formatUsdWhole(-monthly)}`;
+export function billChange(saving: number): string {
+  if (Math.abs(saving) < NOISE) return "$0";
+  return saving > 0 ? `−${formatUsdWhole(saving)}` : `+${formatUsdWhole(-saving)}`;
 }
 
 /**
@@ -107,36 +107,102 @@ export function savingsShare(currentMonthly: number, monthlySavings: number): nu
   return currentMonthly > 0 ? monthlySavings / currentMonthly : null;
 }
 
-export interface BarGeometry {
-  /** Where zero sits on the track, 0-100 from the left. */
-  baselinePct: number;
-  /** Each bar's left edge and width, 0-100. Positive bars start at the baseline. */
-  bars: { startPct: number; widthPct: number }[];
-}
-
-/**
- * Lay out bars that grow right from zero for savings and left for added
- * cost, on one shared scale so lengths compare honestly.
- */
-export function divergingBars(values: readonly number[]): BarGeometry {
-  const max = Math.max(0, ...values);
-  const min = Math.min(0, ...values);
-  const span = max - min;
-  if (span === 0) {
-    return { baselinePct: 0, bars: values.map(() => ({ startPct: 0, widthPct: 0 })) };
-  }
-  const baselinePct = min < 0 ? (-min / span) * 100 : 0;
-  return {
-    baselinePct,
-    bars: values.map((v) => {
-      const widthPct = (Math.abs(v) / span) * 100;
-      return { startPct: v >= 0 ? baselinePct : baselinePct - widthPct, widthPct };
-    }),
-  };
-}
 
 /** One sentence for screen readers that says what the chart shows. */
 export function chartSummary(byLever: Record<LeverKey, number>, order: readonly LeverKey[]): string {
   const parts = order.map((k) => `${LEVER_LABELS[k]} ${describeSaving(byLever[k])}`);
   return `Monthly savings by lever: ${parts.join("; ")}.`;
+}
+
+/** One word per lever, for places with an icon next to it. */
+export const LEVER_WORDS: Record<LeverKey, string> = {
+  downgrade: "Cheaper model",
+  routing: "Routing",
+  caching: "Caching",
+  batch: "Batch",
+  commit: "20% commit",
+};
+
+/** "Claude Sonnet 5.6" -> "Sonnet 5.6", for use next to the maker's logo. */
+export function shortName(model: Pick<ModelPrice, "name">): string {
+  return model.name.replace(/^(Claude|Gemini|DeepSeek|Mistral) /, "").replace(/ \(on Groq\)$/, "");
+}
+
+/** Where a line's requests go in the plan. Two nodes when easy requests are routed to a small model. */
+export interface PlanNode {
+  model: ModelPrice;
+  /** 0-1, share of the line's requests. */
+  share: number;
+  role: "all" | "easy" | "rest";
+}
+
+export function planNodes(result: Pick<LineResult, "finalState">): PlanNode[] {
+  const { segments } = result.finalState;
+  if (segments.length === 1) return [{ model: getModel(segments[0].modelId), share: 1, role: "all" }];
+  // Routing puts the main model first and the small one second.
+  return segments.map((s, i) => ({ model: getModel(s.modelId), share: s.share, role: i === 0 ? "rest" : "easy" }));
+}
+
+/** The line that saves the most, as today's model and what takes over. For the pass and the share image. */
+export function mainSwap(lines: readonly WorkloadLine[], result: Pick<EngineResult, "lines">): { from: string; to: string[] } {
+  const biggest = result.lines.reduce((best, l) => (l.monthlySavings > best.monthlySavings ? l : best), result.lines[0]);
+  const line = lines.find((l) => l.id === biggest.lineId) ?? lines[0];
+  return { from: line.modelId, to: planNodes(biggest).map((n) => n.model.id) };
+}
+
+export interface TradeOffTag {
+  kind: "up" | "same" | "down" | "move" | "stay";
+  label: string;
+}
+
+/** The trade-off as two short tags. tradeOff() is the same thing as a sentence. */
+export function tradeOffTags(
+  line: WorkloadLine,
+  option: Pick<Candidate, "model" | "tier">,
+  tiers: TierTable = TIERS,
+): TradeOffTag[] {
+  const current = getModel(line.modelId);
+  if (option.model.id === current.id) return [{ kind: "stay", label: "In use today" }];
+  const move: TradeOffTag =
+    option.model.provider === current.provider
+      ? { kind: "stay", label: "Same provider" }
+      : { kind: "move", label: "New provider" };
+  if (isUnrated(line)) return [move];
+  const step = TIER_RANK[option.tier] - TIER_RANK[tierFor(tiers, line, current.id)];
+  const quality: TradeOffTag =
+    step === 0
+      ? { kind: "same", label: "Same quality" }
+      : step > 0
+        ? { kind: "up", label: "Higher quality" }
+        : { kind: "down", label: "Lower quality" };
+  return [quality, move];
+}
+
+export interface WaterfallRow {
+  key: LeverKey | "today" | "after";
+  /** Dollars a month: the bill for "today" and "after", the saving for a lever. */
+  value: number;
+  /** Where the bar sits on the track, 0-100. */
+  startPct: number;
+  widthPct: number;
+}
+
+/** The bill step by step: each lever's bar covers exactly the part of the bill it removes. */
+export function waterfall(totals: EngineResult["totals"]): WaterfallRow[] {
+  const steps = LEVER_ORDER.reduce<{ key: LeverKey; before: number; after: number }[]>((rows, key) => {
+    const before = rows.at(-1)?.after ?? totals.currentMonthly;
+    return [...rows, { key, before, after: before - totals.byLever[key] }];
+  }, []);
+  const max = Math.max(totals.currentMonthly, ...steps.map((s) => s.after)) || 1;
+  const pct = (n: number) => (Math.max(0, n) / max) * 100;
+  return [
+    { key: "today", value: totals.currentMonthly, startPct: 0, widthPct: pct(totals.currentMonthly) },
+    ...steps.map(({ key, before, after }) => ({
+      key,
+      value: before - after,
+      startPct: pct(Math.min(before, after)),
+      widthPct: Math.abs(pct(before) - pct(after)),
+    })),
+    { key: "after", value: totals.optimisedMonthly, startPct: 0, widthPct: pct(totals.optimisedMonthly) },
+  ];
 }

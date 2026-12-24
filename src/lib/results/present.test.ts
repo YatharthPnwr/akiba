@@ -1,40 +1,52 @@
 import { describe, expect, it } from "vitest";
 import { LEVER_ORDER, runEngine } from "@/lib/engine";
 import {
+  billChange,
   chartSummary,
   describeSaving,
-  divergingBars,
+  planNodes,
   receiptLevers,
   roundToTotal,
   savingsShare,
-  signedSaving,
+  shortName,
   tradeOff,
+  tradeOffTags,
+  waterfall,
 } from "./present";
+import type { LeverKey } from "@/lib/engine/types";
 import { getModel } from "@/lib/pricing/catalog";
 import { STARTER_WORKLOAD } from "@/lib/workload/lines";
 
-describe("divergingBars", () => {
-  it("puts zero at the left edge when nothing adds cost", () => {
-    const { baselinePct, bars } = divergingBars([90, 45, 0]);
-    expect(baselinePct).toBe(0);
-    expect(bars[0]).toEqual({ startPct: 0, widthPct: 100 });
-    expect(bars[1]).toEqual({ startPct: 0, widthPct: 50 });
-    expect(bars[2]).toEqual({ startPct: 0, widthPct: 0 });
-  });
+describe("waterfall", () => {
+  const totals = (byLever: Partial<Record<LeverKey, number>>, currentMonthly: number) => {
+    const all = { downgrade: 0, routing: 0, caching: 0, batch: 0, commit: 0, ...byLever };
+    const monthlySavings = Object.values(all).reduce((sum, v) => sum + v, 0);
+    return { currentMonthly, optimisedMonthly: currentMonthly - monthlySavings, monthlySavings, annualSavings: monthlySavings * 12, byLever: all };
+  };
 
-  it("shares one scale between savings and added cost", () => {
-    // -25 added cost, +75 saving: the span is 100, so zero sits at 25%.
-    const { baselinePct, bars } = divergingBars([-25, 75]);
-    expect(baselinePct).toBe(25);
-    expect(bars[0]).toEqual({ startPct: 0, widthPct: 25 });
-    expect(bars[1]).toEqual({ startPct: 25, widthPct: 75 });
-  });
-
-  it("draws nothing when every value is zero", () => {
-    expect(divergingBars([0, 0]).bars).toEqual([
-      { startPct: 0, widthPct: 0 },
-      { startPct: 0, widthPct: 0 },
+  it("starts each bar where the last step left the bill", () => {
+    const rows = waterfall(totals({ downgrade: 60, caching: 20 }, 100));
+    expect(rows.map((r) => [r.key, r.startPct, r.widthPct])).toEqual([
+      ["today", 0, 100],
+      ["downgrade", 40, 60],
+      ["routing", 40, 0],
+      ["caching", 20, 20],
+      ["batch", 20, 0],
+      ["commit", 20, 0],
+      ["after", 0, 20],
     ]);
+  });
+
+  it("makes room for a step that adds cost", () => {
+    // 100 -> 125 -> 25: the track has to fit the 125 in the middle.
+    const rows = waterfall(totals({ downgrade: -25, caching: 100 }, 100));
+    expect(rows[0]).toMatchObject({ key: "today", widthPct: 80 });
+    expect(rows[1]).toMatchObject({ key: "downgrade", value: -25, startPct: 80, widthPct: 20 });
+    expect(rows[3]).toMatchObject({ key: "caching", startPct: 20, widthPct: 80 });
+  });
+
+  it("draws nothing for an empty bill", () => {
+    expect(waterfall(totals({}, 0)).every((r) => r.widthPct === 0)).toBe(true);
   });
 });
 
@@ -43,9 +55,9 @@ describe("saving labels", () => {
     expect(describeSaving(90.4)).toBe("saves $90 a month");
     expect(describeSaving(-12)).toBe("adds $12 a month");
     expect(describeSaving(1e-10)).toBe("no change");
-    expect(signedSaving(90)).toBe("+$90");
-    expect(signedSaving(-12)).toBe("-$12");
-    expect(signedSaving(0)).toBe("$0");
+    expect(billChange(90)).toBe("−$90");
+    expect(billChange(-12)).toBe("+$12");
+    expect(billChange(0)).toBe("$0");
   });
 
   it("gives no share when today's bill is zero", () => {
@@ -119,5 +131,42 @@ describe("receiptLevers", () => {
     expect(rows.reduce((sum, r) => sum + cents(r.saving), 0)).toBe(cents(totals.currentMonthly) - cents(totals.optimisedMonthly));
     expect(rows.map((r) => r.key)).not.toContain("routing");
     expect(rows.every((r) => r.saving !== 0)).toBe(true);
+  });
+});
+
+describe("plan pictures", () => {
+  it("shows one node for a switch and two when easy requests are routed", () => {
+    const [switched] = runEngine([STARTER_WORKLOAD[0]]).lines;
+    expect(planNodes(switched)).toMatchObject([{ share: 1, role: "all" }]);
+
+    const segments = [
+      { modelId: "anthropic/claude-opus-5-6", share: 0.4 },
+      { modelId: "anthropic/claude-haiku-5-5", share: 0.6 },
+    ] as const;
+    const nodes = planNodes({ finalState: { segments, caching: false, batching: false, commit: true } });
+    expect(nodes.map((n) => [n.model.name, n.share, n.role])).toEqual([
+      ["Claude Opus 5.6", 0.4, "rest"],
+      ["Claude Haiku 5.5", 0.6, "easy"],
+    ]);
+  });
+
+  it("leaves the maker out of a name that sits next to its logo", () => {
+    expect(["anthropic/claude-sonnet-5-6", "openai/gpt-4o", "groq/gpt-oss-120b"].map((id) => shortName(getModel(id)))).toEqual([
+      "Sonnet 5.6",
+      "GPT-4o",
+      "GPT OSS 120B",
+    ]);
+  });
+
+  it("tags each option with the same trade-off the sentence describes", () => {
+    const line = STARTER_WORKLOAD[0]; // Claude Sonnet 5.6, chat.
+    const labels = (id: string, tier: "strong" | "frontier") =>
+      tradeOffTags(line, { model: getModel(id), tier }).map((t) => t.label);
+    expect(labels("deepseek/deepseek-flash", "strong")).toEqual(["Lower quality", "New provider"]);
+    expect(labels("anthropic/claude-opus-5-6", "frontier")).toEqual(["Same quality", "Same provider"]);
+    expect(labels("anthropic/claude-sonnet-5-6", "frontier")).toEqual(["In use today"]);
+    // A legacy model has no rating to compare with.
+    const legacy = { ...line, modelId: "openai/gpt-4o" };
+    expect(tradeOffTags(legacy, { model: getModel("anthropic/claude-haiku-5-5"), tier: "strong" }).map((t) => t.label)).toEqual(["New provider"]);
   });
 });

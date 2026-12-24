@@ -7,7 +7,7 @@ import { badgeData } from "./badge";
 const ISSUED = new Date("2026-12-22T10:00:00Z");
 
 describe("badgeData", () => {
-  it("leads with annual savings and names the biggest lever", () => {
+  it("leads with annual savings and shows the model swap", () => {
     const lines = [...STARTER_WORKLOAD];
     const result = runEngine(lines);
     const badge = badgeData(result, lines, ISSUED);
@@ -15,7 +15,10 @@ describe("badgeData", () => {
     expect(result.flag).not.toBe("efficient");
     expect(badge.efficient).toBe(false);
     expect(badge.headline).toMatch(/^\$[\d,]+$/);
-    expect(badge.topLever).not.toBeNull();
+    expect(badge.swap.from).toBe("anthropic/claude-sonnet-5-6");
+    expect(badge.swap.to).toHaveLength(1);
+    expect(badge.swap.to[0]).not.toBe(badge.swap.from);
+    expect(badge.left).toBeCloseTo(result.totals.optimisedMonthly / result.totals.currentMonthly);
     expect(badge.workload).toBe("Support chatbot");
     expect(badge.issued).toBe("22 Dec 2026");
   });
@@ -38,6 +41,6 @@ describe("badgeData", () => {
 
     const onlyZero = badgeData(runEngine([zero]), [zero], ISSUED);
     expect(onlyZero.cut).toBe("—");
-    expect(onlyZero.topLever).toBeNull();
+    expect(onlyZero.left).toBe(1);
   });
 });

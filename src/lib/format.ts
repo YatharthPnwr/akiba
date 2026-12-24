@@ -14,8 +14,10 @@ const wholeUsd = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 0,
 });
 
-/** Whole dollars for headline figures, e.g. 1234.5 -> "$1,235". */
+/** Whole dollars for headline figures, e.g. 1234.5 -> "$1,235". Under a dollar it keeps the cents. */
 export function formatUsdWhole(amount: number): string {
+  const size = Math.abs(amount);
   // Avoid "-$0" for tiny negative float noise.
-  return wholeUsd.format(Math.abs(amount) < 0.5 ? 0 : amount);
+  if (size < 0.005) return wholeUsd.format(0);
+  return size < 1 ? formatUsd(amount) : wholeUsd.format(amount);
 }
