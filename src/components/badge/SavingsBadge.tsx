@@ -52,12 +52,13 @@ function FlatCard({ data, className = "" }: { data: BadgeData; className?: strin
  * The savings pass. Shows the flat card at once, then swaps in the 3D
  * lanyard once it has loaded. Rendering pauses while it is off screen.
  */
-export function SavingsBadge({ data, label }: { data: BadgeData; label: string }) {
+export function SavingsBadge({ data, label, onYellow = false }: { data: BadgeData; label: string; onYellow?: boolean }) {
   use(browser("The badge needs the browser's WebGL and fonts."));
 
   const box = useRef<HTMLDivElement>(null);
   const [use3D] = useState(canRun3D);
   const [near, setNear] = useState(false);
+  const [idle, setIdle] = useState(false);
   const [visible, setVisible] = useState(false);
   const [ready, setReady] = useState(false);
   const [fontsReady, setFontsReady] = useState(false);
@@ -74,29 +75,40 @@ export function SavingsBadge({ data, label }: { data: BadgeData; label: string }
     );
     observer.observe(el);
     let cancelled = false;
+    // At the top of a page the card is near from the start, so the 3D code waits for everything else.
+    const whenIdle = () => {
+      const start = () => !cancelled && setIdle(true);
+      if ("requestIdleCallback" in window) window.requestIdleCallback(start, { timeout: 1500 });
+      else setTimeout(start, 300);
+    };
+    if (document.readyState === "complete") whenIdle();
+    else window.addEventListener("load", whenIdle, { once: true });
     document.fonts.ready.then(() => {
       if (!cancelled) setFontsReady(true);
     });
     return () => {
       cancelled = true;
+      window.removeEventListener("load", whenIdle);
       observer.disconnect();
     };
   }, []);
 
-  const show3D = use3D && near && fontsReady;
+  const show3D = use3D && near && idle && fontsReady;
 
   return (
     <div
       ref={box}
       role="img"
       aria-label={label}
-      className="relative -mx-4 h-[33rem] overflow-hidden sm:mx-0 sm:h-[38rem] sm:rounded-2xl"
+      className={onYellow ? "relative h-full" : "relative -mx-4 h-[33rem] overflow-hidden sm:mx-0 sm:h-[38rem] sm:rounded-2xl"}
     >
-      {/* Soft spotlight behind the card. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(closest-side,rgba(255,217,26,0.22),transparent)]"
-      />
+      {/* Soft spotlight behind the card. The poster has its own, behind the logos too. */}
+      {!onYellow && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(closest-side,rgba(255,217,26,0.22),transparent)]"
+        />
+      )}
       <div
         aria-hidden
         className={`absolute inset-0 flex items-center justify-center pt-16 motion-safe:transition-opacity motion-safe:duration-500 ${
@@ -107,15 +119,18 @@ export function SavingsBadge({ data, label }: { data: BadgeData; label: string }
       </div>
       {show3D && (
         <div className="absolute inset-0">
-          <Lanyard data={data} active={visible} onReady={() => setTimeout(() => setReady(true), 150)} />
+          <Lanyard data={data} active={visible} onYellow={onYellow} onReady={() => setTimeout(() => setReady(true), 150)} />
         </div>
       )}
       {use3D && (
         <p
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-xs text-muted-foreground"
+          className={`pointer-events-none absolute text-muted-foreground ${
+            // On the poster a headline follows right below, so the hint sits next to the strap.
+            onYellow ? "top-24 left-1/2 ml-9 text-sm font-medium sm:top-28" : "inset-x-0 bottom-3 text-center text-xs"
+          }`}
         >
-          Drag the card. Throw it around.
+          {onYellow ? "Drag it around" : "Drag the card. Throw it around."}
         </p>
       )}
     </div>

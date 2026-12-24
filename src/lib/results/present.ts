@@ -206,3 +206,45 @@ export function waterfall(totals: EngineResult["totals"]): WaterfallRow[] {
     { key: "after", value: totals.optimisedMonthly, startPct: 0, widthPct: pct(totals.optimisedMonthly) },
   ];
 }
+
+/** Every model in use today and every model in the plan, without repeats, biggest bill first. */
+export function modelsBeforeAndAfter(
+  lines: readonly WorkloadLine[],
+  result: Pick<EngineResult, "lines">,
+): { before: { model: ModelPrice; gone: boolean }[]; after: ModelPrice[] } {
+  const rows = [...result.lines]
+    .sort((a, b) => b.currentMonthly - a.currentMonthly)
+    .map((r) => ({
+      from: getModel((lines.find((l) => l.id === r.lineId) ?? lines[0]).modelId),
+      to: planNodes(r).map((n) => n.model),
+    }));
+  const unique = (models: ModelPrice[]) => [...new Map(models.map((m) => [m.id, m])).values()];
+  const after = unique(rows.flatMap((r) => r.to));
+  const before = unique(rows.map((r) => r.from));
+  return { before: before.map((model) => ({ model, gone: !after.some((m) => m.id === model.id) })), after };
+}
+
+export interface Stair {
+  key: LeverKey | "today" | "after";
+  /** The bill after this step, in dollars a month. */
+  bill: number;
+  /** What the step took off. Negative when it added cost. */
+  saving: number;
+  /** Heights, 0-100: the part of the bill both sides share, and what this step took off or added. */
+  solidPct: number;
+  changePct: number;
+}
+
+/** The bill as a staircase, left to right. Steps that change nothing are left out. */
+export function staircase(totals: EngineResult["totals"]): Stair[] {
+  return waterfall(totals)
+    .filter(({ key, value }) => key === "today" || key === "after" || Math.abs(value) >= 0.5)
+    .map(({ key, value, startPct, widthPct }) => {
+      if (key === "today" || key === "after") {
+        return { key, bill: value, saving: 0, solidPct: widthPct, changePct: 0 };
+      }
+      const done = LEVER_ORDER.slice(0, LEVER_ORDER.indexOf(key) + 1);
+      const bill = done.reduce((left, k) => left - totals.byLever[k], totals.currentMonthly);
+      return { key, bill, saving: value, solidPct: startPct, changePct: widthPct };
+    });
+}

@@ -112,7 +112,7 @@ function makeScratch() {
   };
 }
 
-function Badge({ data }: { data: BadgeData }) {
+function Badge({ data, onYellow }: { data: BadgeData; onYellow: boolean }) {
   const band = useRef<THREE.Mesh<MeshLineGeometry, MeshLineMaterial>>(null);
   const fixed = useRef<RapierRigidBody>(null!);
   const j1 = useRef<RapierRigidBody>(null!);
@@ -149,12 +149,12 @@ function Badge({ data }: { data: BadgeData }) {
   );
   const back = useMemo(() => fitToCard(canvasTexture((c) => drawBack(c, family)), anisotropy), [family, anisotropy]);
   const strap = useMemo(() => {
-    const t = canvasTexture((c) => drawStrap(c, family));
+    const t = canvasTexture((c) => drawStrap(c, family, onYellow));
     t.colorSpace = THREE.SRGBColorSpace;
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = anisotropy;
     return t;
-  }, [family, anisotropy]);
+  }, [family, anisotropy, onYellow]);
   const strapMaterial = useMemo(
     () => ({
       color: "white",
@@ -268,7 +268,8 @@ function Badge({ data }: { data: BadgeData }) {
 
   return (
     <>
-      <group position={[0, 4, 0]}>
+      {/* Hung a little higher on the poster, where a headline follows right below. */}
+      <group position={[0, onYellow ? 4.12 : 4, 0]}>
         <RigidBody ref={fixed} {...segment} type="fixed" />
         <RigidBody position={[0.5, 0, 0]} ref={j1} {...segment}>
           <BallCollider args={[0.1]} />
@@ -295,6 +296,11 @@ function Badge({ data }: { data: BadgeData }) {
             <mesh geometry={geometry.face} position={[0, 0, THICKNESS / 2 + 0.0005]}>
               <meshPhysicalMaterial
                 map={front}
+                // On the poster the print glows in its exact colours and the lights only add
+                // reflections. Lit normally, its yellow never matches the page around it.
+                color={onYellow ? "black" : "white"}
+                emissive={onYellow ? "white" : "black"}
+                emissiveMap={front}
                 clearcoat={1}
                 clearcoatRoughness={0.1}
                 roughness={0.45}
@@ -332,16 +338,20 @@ interface LanyardProps {
   data: BadgeData;
   /** False while scrolled out of view: rendering pauses to save battery. */
   active: boolean;
+  /** Hangs over a yellow background, so the strap is dark. */
+  onYellow?: boolean;
   /** Called once WebGL is up, so the flat placeholder can fade out. */
   onReady?: () => void;
 }
 
-export default function Lanyard({ data, active, onReady }: LanyardProps) {
+export default function Lanyard({ data, active, onYellow = false, onReady }: LanyardProps) {
   return (
     <Canvas
       camera={{ position: [0, 0, 8], fov: 25 }}
       dpr={[1, 2]}
       gl={{ alpha: true, antialias: true }}
+      // No film-like tone curve on the poster: it would grey out the yellow.
+      flat={onYellow}
       frameloop={active ? "always" : "never"}
       aria-hidden
       style={{ touchAction: "pan-y" }}
@@ -350,10 +360,10 @@ export default function Lanyard({ data, active, onReady }: LanyardProps) {
       <ambientLight intensity={Math.PI * 0.18} />
       <Suspense fallback={null}>
         <Physics gravity={[0, -40, 0]} timeStep="vary">
-          <Badge data={data} />
+          <Badge data={data} onYellow={onYellow} />
         </Physics>
       </Suspense>
-      <Environment background={false} blur={0.75} resolution={256}>
+      <Environment background={false} blur={0.75} resolution={256} environmentIntensity={onYellow ? 0.4 : 1}>
         <Lightformer intensity={2} color="white" position={[0, -1, 5]} rotation={[0, 0, Math.PI / 3]} scale={[100, 0.1, 1]} />
         <Lightformer intensity={3} color="white" position={[-1, -1, 1]} rotation={[0, 0, Math.PI / 3]} scale={[100, 0.1, 1]} />
         <Lightformer intensity={3} color="white" position={[1, 1, 1]} rotation={[0, 0, Math.PI / 3]} scale={[100, 0.1, 1]} />

@@ -4,11 +4,13 @@ import {
   billChange,
   chartSummary,
   describeSaving,
+  modelsBeforeAndAfter,
   planNodes,
   receiptLevers,
   roundToTotal,
   savingsShare,
   shortName,
+  staircase,
   tradeOff,
   tradeOffTags,
   waterfall,
@@ -43,6 +45,18 @@ describe("waterfall", () => {
     expect(rows[0]).toMatchObject({ key: "today", widthPct: 80 });
     expect(rows[1]).toMatchObject({ key: "downgrade", value: -25, startPct: 80, widthPct: 20 });
     expect(rows[3]).toMatchObject({ key: "caching", startPct: 20, widthPct: 80 });
+  });
+
+  it("walks the bill down in steps, and leaves out the ones that change nothing", () => {
+    // 100 -> 125 -> 45 -> 36: a step up is drawn on top of what was there before it.
+    const stairs = staircase(totals({ downgrade: -25, caching: 80, commit: 9 }, 100));
+    expect(stairs.map((s) => [s.key, s.bill, s.saving, s.solidPct, s.changePct].map((v) => (typeof v === "number" ? Math.round(v) : v)))).toEqual([
+      ["today", 100, 0, 80, 0],
+      ["downgrade", 125, -25, 80, 20],
+      ["caching", 45, 80, 36, 64],
+      ["commit", 36, 9, 29, 7],
+      ["after", 36, 0, 29, 0],
+    ]);
   });
 
   it("draws nothing for an empty bill", () => {
@@ -148,6 +162,22 @@ describe("plan pictures", () => {
       ["Claude Opus 5.6", 0.4, "rest"],
       ["Claude Haiku 5.5", 0.6, "easy"],
     ]);
+  });
+
+  it("lists each model once, and only crosses out the ones no line uses any more", () => {
+    const small = { ...STARTER_WORKLOAD[0], id: "small", requestsPerMonth: 1_000 };
+    const big = { ...STARTER_WORKLOAD[0], id: "big", modelId: "openai/gpt-4o", requestsPerMonth: 500_000 };
+    const twin = { ...big, id: "twin" };
+    const lines = [small, big, twin];
+    const { before, after } = modelsBeforeAndAfter(lines, runEngine(lines));
+    // The biggest bill comes first, whatever order the lines are in.
+    expect(before.map((b) => b.model.id)).toEqual(["openai/gpt-4o", small.modelId]);
+    expect(new Set(after.map((m) => m.id)).size).toBe(after.length);
+    for (const { model, gone } of before) expect(gone).toBe(!after.some((m) => m.id === model.id));
+
+    const plan = { lineId: "small", currentMonthly: 1, finalState: { segments: [{ modelId: small.modelId, share: 1 }], caching: false, batching: false, commit: true } };
+    const kept = modelsBeforeAndAfter([small], { lines: [plan] } as unknown as Parameters<typeof modelsBeforeAndAfter>[1]);
+    expect(kept.before.map((b) => b.gone)).toEqual([false]);
   });
 
   it("leaves the maker out of a name that sits next to its logo", () => {

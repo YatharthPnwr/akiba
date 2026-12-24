@@ -49,7 +49,7 @@ function curve([p0, p1, p2, p3]: readonly [Point, Point, Point, Point], t: numbe
 
 /** Where the fork's two branches end, as a share of its height. */
 const BRANCH = { easy: 25, rest: 75 };
-const branch = (y: number) => [[0, 50], [50, 50], [40, y], [94, y]] as const;
+const branch = (y: number) => [[0, 50], [50, 50], [40, y], [100, y]] as const;
 
 /** One road splitting in two. Ten dots stand for all requests, so 30% is three of them. */
 function Fork({ easyShare }: { easyShare: number }) {
@@ -60,25 +60,28 @@ function Fork({ easyShare }: { easyShare: number }) {
   );
   return (
     <div className="relative h-full min-h-44 w-full">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
-        <path
-          d={[BRANCH.easy, BRANCH.rest].map((y) => `M0 50C50 50 40 ${y} 94 ${y}`).join("")}
-          fill="none"
-          stroke="currentColor"
-          strokeOpacity=".3"
-          strokeWidth="2"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
-      {dots.map(({ road, at: [x, y] }) => (
-        <span
-          key={`${road}-${x}`}
-          className={`absolute size-2 -translate-1/2 rounded-full sm:size-2.5 ${
-            road === "easy" ? "bg-accent ring-1 ring-[#14171f]/70" : "bg-foreground"
-          }`}
-          style={{ left: `${x}%`, top: `${y}%` }}
-        />
-      ))}
+      {/* The roads stop where the arrowheads start, however wide the card is. */}
+      <div className="absolute inset-y-0 right-2.5 left-0">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
+          <path
+            d={[BRANCH.easy, BRANCH.rest].map((y) => `M0 50C50 50 40 ${y} 100 ${y}`).join("")}
+            fill="none"
+            stroke="currentColor"
+            strokeOpacity=".3"
+            strokeWidth="2"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+        {dots.map(({ road, at: [x, y] }) => (
+          <span
+            key={`${road}-${x}`}
+            className={`absolute size-2 -translate-1/2 rounded-full sm:size-2.5 ${
+              road === "easy" ? "bg-accent ring-1 ring-[#14171f]/70" : "bg-foreground"
+            }`}
+            style={{ left: `${x}%`, top: `${y}%` }}
+          />
+        ))}
+      </div>
       <ArrowHead className="top-1/4 right-0" />
       <ArrowHead className="top-3/4 right-0" />
     </div>

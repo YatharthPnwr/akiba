@@ -21,3 +21,15 @@ export function formatUsdWhole(amount: number): string {
   if (size < 0.005) return wholeUsd.format(0);
   return size < 1 ? formatUsd(amount) : wholeUsd.format(amount);
 }
+
+const compactUsd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+
+/** "$3.4K", for bars on a phone. Below $1,000 it's the same as formatUsdWhole. */
+export function formatUsdCompact(amount: number): string {
+  return Math.abs(amount) < 1000 ? formatUsdWhole(amount) : compactUsd.format(amount);
+}

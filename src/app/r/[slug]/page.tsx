@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { SavingsBadge } from "@/components/badge/SavingsBadge";
-import { Receipt } from "@/components/Receipt";
-import { Results } from "@/components/results/Results";
+import { Charts } from "@/components/report/Charts";
+import { Poster } from "@/components/report/Poster";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { HERO } from "@/lib/copy";
-import { badgeData, badgeLabel } from "@/lib/results/badge";
+import { badgeData } from "@/lib/results/badge";
 import { getReport } from "@/lib/reports/get";
 
 export async function generateMetadata(props: PageProps<"/r/[slug]">): Promise<Metadata> {
@@ -29,61 +28,60 @@ export async function generateMetadata(props: PageProps<"/r/[slug]">): Promise<M
   };
 }
 
-async function Report({ params }: { params: PageProps<"/r/[slug]">["params"] }) {
+type ReportParams = { params: PageProps<"/r/[slug]">["params"] };
+
+async function ReportPoster({ params }: ReportParams) {
   const { slug } = await params;
   const report = await getReport(slug);
   if (!report) notFound();
-
-  const badge = badgeData(report.result, report.inputs, new Date(report.createdAt));
-
   return (
-    <div className="flex flex-col gap-20">
-      <Results lines={report.inputs} result={report.result} />
-      <div className="grid grid-cols-1 items-center gap-x-16 gap-y-12 lg:grid-cols-2">
-        <Suspense fallback={<div className="h-[33rem] sm:h-[38rem]" />}>
-          <SavingsBadge data={badge} label={badgeLabel(badge)} />
-        </Suspense>
-        <div className="mx-auto w-full max-w-sm">
-          <Receipt lines={report.inputs} result={report.result} title="Shared LLM bill" pricesFrom={report.pricingVersion} />
-        </div>
-      </div>
-    </div>
+    <Poster
+      lines={report.inputs}
+      result={report.result}
+      badge={badgeData(report.result, report.inputs, new Date(report.createdAt))}
+      slug={slug}
+    />
   );
+}
+
+async function ReportCharts({ params }: ReportParams) {
+  const { slug } = await params;
+  const report = await getReport(slug);
+  // The poster above shows the not-found page.
+  return report && <Charts lines={report.inputs} result={report.result} pricesFrom={report.pricingVersion} />;
 }
 
 /** A shared report: read-only, no email, company or IP. */
 export default function ReportPage(props: PageProps<"/r/[slug]">) {
   return (
     <>
-      <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-10 sm:px-6 lg:pt-14">
-        <header className="mb-12 flex flex-col gap-4">
-          <h1 className="font-display text-4xl leading-tight tracking-[-0.02em] text-balance sm:text-5xl">
-            One LLM bill, checked
-          </h1>
-          <p className="max-w-xl text-lg text-muted-foreground text-pretty">
-            Someone described how they use AI models and shared the result. Every price is the
-            provider&apos;s public list price on the day it was checked.
-          </p>
-        </header>
+      <div className="drop-shadow-[0_14px_20px_rgb(20_23_31/0.12)]">
+        <div className="relative isolate on-yellow torn-edge">
+          <div aria-hidden className="absolute inset-0 -z-10 halftone" />
+          <div className="relative z-10">
+            <SiteHeader clearMiddle />
+          </div>
+          <Suspense fallback={<div className="h-[46rem] sm:h-[52rem]" />}>
+            <ReportPoster params={props.params} />
+          </Suspense>
+        </div>
+      </div>
 
-        <Suspense fallback={<p className="text-muted-foreground">Loading the report…</p>}>
-          <Report params={props.params} />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-10 sm:px-6 lg:pt-14">
+        <Suspense fallback={null}>
+          <ReportCharts params={props.params} />
         </Suspense>
 
         <section
           aria-labelledby="own-bill"
-          className="mt-24 flex flex-col items-start gap-5 rounded-2xl bg-accent p-6 text-accent-foreground sm:flex-row sm:items-center sm:justify-between sm:p-10"
+          className="mt-16 flex flex-col items-start gap-6 rounded-2xl bg-[#14171f] p-6 text-white ring-1 ring-white/10 sm:mt-20 sm:flex-row sm:items-center sm:justify-between sm:p-10"
         >
-          <div className="flex flex-col gap-2">
-            <h2 id="own-bill" className="font-display text-2xl leading-tight tracking-[-0.01em] sm:text-3xl">
-              What should yours be?
-            </h2>
-            <p>Describe your usage in a sentence or two. It&apos;s free and there&apos;s no login.</p>
-          </div>
+          <h2 id="own-bill" className="font-display text-3xl leading-tight tracking-[-0.01em] sm:text-4xl">
+            What should yours be?
+          </h2>
           <Link
             href="/"
-            className="inline-flex min-h-12 shrink-0 items-center rounded-xl bg-[#14171f] px-6 font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14171f] focus-visible:ring-offset-2 focus-visible:ring-offset-accent"
+            className="inline-flex min-h-12 shrink-0 items-center rounded-xl bg-[#ffd91a] px-6 font-semibold text-[#14171f] transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#14171f]"
           >
             {HERO.cta}
           </Link>

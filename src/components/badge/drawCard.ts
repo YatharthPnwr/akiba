@@ -258,14 +258,14 @@ export function drawBack(canvas: HTMLCanvasElement, family: string) {
   ctx.letterSpacing = "0px";
 }
 
-/** One repeat of the woven strap: yellow band, dark wordmark. */
-export function drawStrap(canvas: HTMLCanvasElement, family: string) {
+/** One repeat of the woven strap: yellow with a dark wordmark, or the other way round on a yellow page. */
+export function drawStrap(canvas: HTMLCanvasElement, family: string, onYellow = false) {
   canvas.width = 1024;
   canvas.height = 128;
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = ACCENT;
+  ctx.fillStyle = onYellow ? "#14171f" : ACCENT;
   ctx.fillRect(0, 0, 1024, 128);
-  ctx.fillStyle = "#14171f";
+  ctx.fillStyle = onYellow ? ACCENT : "#14171f";
   ctx.letterSpacing = "0px";
   ctx.font = font(400, 58, displayFontFamily());
   ctx.textBaseline = "middle";

@@ -26,8 +26,10 @@ const TILE = {
   /** Fixed sizes, for the receipt. */
   lg: "size-[4.5rem] rounded-2xl",
   fork: "size-14 rounded-xl",
+  /** The shared report's poster. */
+  xl: "size-28 rounded-[1.6rem] lg:size-36 lg:rounded-[2rem]",
 };
-const LOGO = { sm: "size-5", md: "size-10 sm:size-12", lg: "size-10", fork: "size-8" };
+const LOGO = { sm: "size-5", md: "size-10 sm:size-12", lg: "size-10", fork: "size-8", xl: "size-16 lg:size-20" };
 const STATE: Record<TileState, string> = {
   plain: "ring-1 ring-black/10",
   out: "ring-1 ring-black/10",
@@ -76,7 +78,8 @@ export function ModelTile({
       )}
       {(state === "in" || state === "keep") && size !== "sm" && (
         <svg viewBox="0 0 24 24" className="absolute -top-2.5 -right-2.5 size-7">
-          <circle cx="12" cy="12" r="11" fill="#14171f" />
+          {/* The thin outline keeps the tick visible on a dark card. */}
+          <circle cx="12" cy="12" r="11" fill="#14171f" stroke="#ffd91a" strokeOpacity=".8" />
           <path
             d="M7 12.5l3.4 3.4L17 9"
             fill="none"

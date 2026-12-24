@@ -13,10 +13,12 @@ interface LineResultCardProps {
   line: WorkloadLine;
   result: LineResult;
   index: number;
+  /** Off when the picture is already on the page. */
+  showFlow?: boolean;
 }
 
 /** One workload line: the change as a picture, the discounts on top, the alternatives, and every step. */
-export function LineResultCard({ line, result, index }: LineResultCardProps) {
+export function LineResultCard({ line, result, index, showFlow = true }: LineResultCardProps) {
   const title = result.label || `Line ${index + 1}`;
   const saves = result.monthlySavings >= 0.5;
 
@@ -33,7 +35,7 @@ export function LineResultCard({ line, result, index }: LineResultCardProps) {
         )}
       </header>
 
-      <PlanFlow line={line} result={result} />
+      {showFlow && <PlanFlow line={line} result={result} />}
       <p className="-mt-2 text-sm text-muted-foreground text-pretty">
         <span className="sr-only">
           Today: {getModel(line.modelId).name}, {formatUsdWhole(result.currentMonthly)} a month. {result.recommendation}{" "}
