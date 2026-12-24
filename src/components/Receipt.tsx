@@ -3,7 +3,7 @@ import type { EngineResult, LineResult } from "@/lib/engine";
 import type { WorkloadLine } from "@/lib/engine/types";
 import { formatUsd, formatUsdWhole } from "@/lib/format";
 import { getModel } from "@/lib/pricing/catalog";
-import { LEVER_WORDS, planNodes, receiptLevers, roundToTotal, shortName } from "@/lib/results/present";
+import { LEVER_WORDS, planNodes, receiptLevers, roundToTotal, shortName, type PlanNode } from "@/lib/results/present";
 import { PRICING_VERSION } from "@/lib/versions";
 import { formatCount } from "@/lib/workload/fields";
 import { LeverIcon } from "./model/LeverIcon";
@@ -67,21 +67,27 @@ interface SwapProps {
   line: WorkloadLine;
   result: LineResult;
   title: string;
+  /** The bill is too small to be worth a change, so today's model stays. */
+  keep: boolean;
 }
 
+/** Where the line's requests go, or today's model alone when it stays. */
+const nodesFor = ({ line, result, keep }: Pick<SwapProps, "line" | "result" | "keep">): PlanNode[] =>
+  keep ? [{ model: getModel(line.modelId), share: 1, role: "all" }] : planNodes(result);
+
 /** What a screen reader hears instead of the two pictures below. */
-function SwapText({ line, result }: Pick<SwapProps, "line" | "result">) {
+function SwapText({ line, result, keep }: Pick<SwapProps, "line" | "result" | "keep">) {
   return (
     <span className="sr-only">
-      {getModel(line.modelId).name}, {formatCount(line.requestsPerMonth)} requests a month. {result.recommendation}
+      {getModel(line.modelId).name}, {formatCount(line.requestsPerMonth)} requests a month. {keep ? "Keep it." : result.recommendation}
     </span>
   );
 }
 
 /** A bill with one line has room for the swap to be the main thing on the paper. */
-function BigSwap({ line, result, title }: SwapProps) {
+function BigSwap({ line, result, title, keep }: SwapProps) {
   const current = getModel(line.modelId);
-  const next = planNodes(result);
+  const next = nodesFor({ line, result, keep });
   const stays = next.some((n) => n.model.id === current.id);
   const only = stays && next.length === 1;
   const forked = next.length > 1;
@@ -91,7 +97,7 @@ function BigSwap({ line, result, title }: SwapProps) {
   return (
     <li className="flex flex-col items-center gap-4">
       <span className="max-w-full truncate">{title}</span>
-      <SwapText line={line} result={result} />
+      <SwapText line={line} result={result} keep={keep} />
       <div aria-hidden className={`flex w-full items-start justify-center ${forked ? "gap-2" : "gap-4"}`}>
         <div className={column}>
           <ModelTile model={current} size={tile} mono state={only ? "keep" : stays ? "plain" : "out"} strike={STRIKE} />
@@ -117,9 +123,9 @@ function BigSwap({ line, result, title }: SwapProps) {
 }
 
 /** One of several lines: the same swap in one row. */
-function SwapRow({ line, result, title, cost }: SwapProps & { cost: number }) {
+function SwapRow({ line, result, title, keep, cost }: SwapProps & { cost: number }) {
   const current = getModel(line.modelId);
-  const next = planNodes(result);
+  const next = nodesFor({ line, result, keep });
   const stays = next.some((n) => n.model.id === current.id);
   return (
     <li className="flex flex-col gap-1.5">
@@ -127,7 +133,7 @@ function SwapRow({ line, result, title, cost }: SwapProps & { cost: number }) {
         <span className="min-w-0 truncate">{title}</span>
         <span className="shrink-0 tabular-nums">{formatUsd(cost)}</span>
       </div>
-      <SwapText line={line} result={result} />
+      <SwapText line={line} result={result} keep={keep} />
       <div aria-hidden className="flex items-center gap-2 text-[11px]">
         <ModelTile model={current} size="sm" mono state={stays ? "plain" : "out"} strike={STRIKE} />
         {!(stays && next.length === 1) && (
@@ -164,6 +170,7 @@ export function Receipt({ lines, result, title = "Your LLM bill", onHold = false
     [rest.reduce((sum, l) => sum + l.currentMonthly, 0), ...shown.map((l) => l.currentMonthly)],
     totals.currentMonthly,
   );
+  const keep = flag === "efficient";
   const levers = receiptLevers(totals);
   const left = totals.currentMonthly > 0 ? totals.optimisedMonthly / totals.currentMonthly : 1;
 
@@ -185,10 +192,10 @@ export function Receipt({ lines, result, title = "Your LLM bill", onHold = false
 
             <ul className="mt-4 flex flex-col gap-3.5 perforated pt-4">
               {result.lines.length === 1 ? (
-                <BigSwap line={lines[0]} result={shown[0]} title={titleOf(shown[0], 0)} />
+                <BigSwap line={lines[0]} result={shown[0]} title={titleOf(shown[0], 0)} keep={keep} />
               ) : (
                 shown.map((l, i) => (
-                  <SwapRow key={l.lineId} line={lines[i]} result={l} title={titleOf(l, i)} cost={lineCosts[i]} />
+                  <SwapRow key={l.lineId} line={lines[i]} result={l} title={titleOf(l, i)} keep={keep} cost={lineCosts[i]} />
                 ))
               )}
               {rest.length > 0 && (
@@ -219,15 +226,17 @@ export function Receipt({ lines, result, title = "Your LLM bill", onHold = false
             </dl>
 
             {/* The whole bar is today's bill. The solid end is what would be left. */}
-            <div aria-hidden className="mt-4 flex h-5 overflow-hidden rounded-[4px] ring-1 ring-ink">
-              <div className="min-w-[3px] bg-ink" style={{ width: `${left * 100}%` }} />
-              <div className="flex-1 crossed-out" />
-            </div>
+            {!keep && (
+              <div aria-hidden className="mt-4 flex h-5 overflow-hidden rounded-[4px] ring-1 ring-ink">
+                <div className="min-w-[3px] bg-ink" style={{ width: `${left * 100}%` }} />
+                <div className="flex-1 crossed-out" />
+              </div>
+            )}
 
             <div className="mt-4 rounded-sm bg-accent px-3 py-3 text-center text-accent-foreground">
               {onHold ? (
                 <p className="font-sans text-sm font-medium">On hold until every number is valid</p>
-              ) : flag === "efficient" ? (
+              ) : keep ? (
                 <>
                   <p className="font-display text-xl leading-tight">Already efficient</p>
                   <p className="mt-1 text-xs">Nothing here is worth switching for</p>

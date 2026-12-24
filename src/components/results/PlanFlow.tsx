@@ -99,13 +99,14 @@ function Caption({ name, out = false }: { name: string; out?: boolean }) {
 /**
  * The plan for one line as a picture: today's model, an arrow, and the model or
  * models that take over. Hidden from screen readers, who get the same thing as
- * a sentence from the card.
+ * a sentence from the card. `keep` is for a bill too small to be worth a change:
+ * the plan exists, but today's model stays.
  */
-export function PlanFlow({ line, result }: { line: WorkloadLine; result: LineResult }) {
+export function PlanFlow({ line, result, keep = false }: { line: WorkloadLine; result: LineResult; keep?: boolean }) {
   const current = getModel(line.modelId);
   const nodes = planNodes(result);
   const stays = nodes.some((n) => n.model.id === current.id);
-  const saves = result.monthlySavings >= 0.5;
+  const saves = !keep && result.monthlySavings >= 0.5;
 
   const prices = (
     <>
@@ -121,7 +122,7 @@ export function PlanFlow({ line, result }: { line: WorkloadLine; result: LineRes
   );
 
   // One model, no change: a tile with a tick, and the price.
-  if (stays && nodes.length === 1) {
+  if (keep || (stays && nodes.length === 1)) {
     return (
       <div aria-hidden className="flex items-center gap-5">
         <div className="flex flex-col items-center gap-2.5">

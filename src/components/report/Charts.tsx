@@ -85,7 +85,7 @@ export function Charts({ lines, result, pricesFrom }: ChartsProps) {
         <div className="grid grid-cols-1 items-start gap-6 pt-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-12">
           <div className="flex min-w-0 flex-col gap-6">
             {rows.map(({ input, result: line }, i) => (
-              <LineResultCard key={line.lineId} line={input} result={line} index={i} showFlow={efficient} />
+              <LineResultCard key={line.lineId} line={input} result={line} index={i} showFlow={efficient} keep={efficient} />
             ))}
           </div>
           <Receipt lines={lines} result={result} title="Shared LLM bill" pricesFrom={pricesFrom} />

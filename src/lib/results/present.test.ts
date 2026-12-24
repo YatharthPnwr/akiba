@@ -4,6 +4,7 @@ import {
   billChange,
   chartSummary,
   describeSaving,
+  keepReason,
   modelsBeforeAndAfter,
   planNodes,
   receiptLevers,
@@ -116,6 +117,32 @@ describe("tradeOff", () => {
   it("recognises the model already in use", () => {
     const text = tradeOff(line, { model: getModel(line.modelId), tier: "frontier" }, tiers);
     expect(text).toMatch(/^What you use today/);
+  });
+});
+
+describe("keepReason", () => {
+  const line = { ...STARTER_WORKLOAD[0], quality: "good_enough" as const };
+  const rated = (tier: "strong" | "workable") => ({
+    chat: { [line.modelId]: tier },
+    extraction: {},
+    summarisation: {},
+    code: {},
+    rag: {},
+    agentic: {},
+  });
+
+  it("gives the small saving as the reason to stay, instead of naming a switch", () => {
+    expect(keepReason(line, { monthlySavings: 0.73 }, rated("strong"))).toBe(
+      "The cheapest plan would save $0.73 a month, which isn't worth the work.",
+    );
+    expect(keepReason(line, { monthlySavings: 0 }, rated("strong"))).toBe("There is nothing to save here.");
+  });
+
+  it("keeps a good price apart from a low quality rating", () => {
+    // Reported in an interview on 24 Dec: "unsuitable" and "already efficient" on one page.
+    const text = keepReason(line, { monthlySavings: 0.73 }, rated("workable"));
+    expect(text).toMatch(/about the price only/);
+    expect(text).toMatch(/below your quality bar/);
   });
 });
 

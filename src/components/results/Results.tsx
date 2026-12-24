@@ -42,7 +42,7 @@ export function Results({ lines, result, ctaHref }: ResultsProps) {
                   href={ctaHref}
                   className={`inline-flex min-h-11 items-center rounded-md font-medium underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground ${focusRing}`}
                 >
-                  Tell me when that happens
+                  Tell me when prices drop for my stack
                 </a>
               )}
             </div>
@@ -107,7 +107,7 @@ export function Results({ lines, result, ctaHref }: ResultsProps) {
 
       <div className="flex flex-col gap-4">
         {result.lines.map((lineResult, i) => (
-          <LineResultCard key={lineResult.lineId} line={lines[i]} result={lineResult} index={i} />
+          <LineResultCard key={lineResult.lineId} line={lines[i]} result={lineResult} index={i} keep={flag === "efficient"} />
         ))}
       </div>
     </div>

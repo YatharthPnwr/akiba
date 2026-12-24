@@ -2,7 +2,7 @@ import type { LineResult } from "@/lib/engine";
 import type { WorkloadLine } from "@/lib/engine/types";
 import { formatUsdWhole } from "@/lib/format";
 import { getModel } from "@/lib/pricing/catalog";
-import { describeSaving, LEVER_LABELS } from "@/lib/results/present";
+import { describeSaving, keepReason, LEVER_LABELS } from "@/lib/results/present";
 import { LeverIcon } from "../model/LeverIcon";
 import { cardClass } from "../ui";
 import { OptionList } from "./OptionList";
@@ -15,12 +15,14 @@ interface LineResultCardProps {
   index: number;
   /** Off when the picture is already on the page. */
   showFlow?: boolean;
+  /** The whole bill is too small to be worth a change, so today's model stays. */
+  keep?: boolean;
 }
 
 /** One workload line: the change as a picture, the discounts on top, the alternatives, and every step. */
-export function LineResultCard({ line, result, index, showFlow = true }: LineResultCardProps) {
+export function LineResultCard({ line, result, index, showFlow = true, keep = false }: LineResultCardProps) {
   const title = result.label || `Line ${index + 1}`;
-  const saves = result.monthlySavings >= 0.5;
+  const saves = !keep && result.monthlySavings >= 0.5;
 
   return (
     <article className={`${cardClass} flex flex-col gap-6 p-4 sm:p-6`}>
@@ -35,16 +37,16 @@ export function LineResultCard({ line, result, index, showFlow = true }: LineRes
         )}
       </header>
 
-      {showFlow && <PlanFlow line={line} result={result} />}
+      {showFlow && <PlanFlow line={line} result={result} keep={keep} />}
       <p className="-mt-2 text-sm text-muted-foreground text-pretty">
         <span className="sr-only">
-          Today: {getModel(line.modelId).name}, {formatUsdWhole(result.currentMonthly)} a month. {result.recommendation}{" "}
-          After: {formatUsdWhole(result.optimisedMonthly)} a month.{" "}
+          Today: {getModel(line.modelId).name}, {formatUsdWhole(result.currentMonthly)} a month.{" "}
+          {keep ? "Keep it. " : `${result.recommendation} After: ${formatUsdWhole(result.optimisedMonthly)} a month. `}
         </span>
-        {result.reason}
+        {keep ? keepReason(line, result) : result.reason}
       </p>
 
-      <PlanExtras line={line} result={result} />
+      {!keep && <PlanExtras line={line} result={result} />}
       <OptionList line={line} result={result} title={title} />
 
       <details className="group -mb-2 border-t border-border pt-2 text-sm">

@@ -3,9 +3,9 @@
  * Kept out of the components so they can be unit-tested.
  */
 import { LEVER_ORDER, type EngineResult, type LineResult } from "@/lib/engine";
-import { tierFor, type Candidate } from "@/lib/engine/recommend";
+import { ACCEPTED_TIERS, tierFor, type Candidate } from "@/lib/engine/recommend";
 import type { LeverKey, Tier, TierTable, WorkloadLine } from "@/lib/engine/types";
-import { formatUsdWhole } from "@/lib/format";
+import { formatUsd, formatUsdWhole } from "@/lib/format";
 import { getModel, PROVIDER_NAMES, type ModelPrice } from "@/lib/pricing/catalog";
 import { TIERS } from "@/lib/tiers/tiers";
 
@@ -59,6 +59,25 @@ export function tradeOff(
 
 /** Savings smaller than this (USD a month) are shown as zero, not as float noise. */
 const NOISE = 0.005;
+
+/**
+ * Why a line stays as it is when the whole bill is too small to be worth a
+ * change. "Fine" is about the price only, so a model rated below the visitor's
+ * bar gets a second sentence that says so.
+ */
+export function keepReason(
+  line: WorkloadLine,
+  result: Pick<LineResult, "monthlySavings">,
+  tiers: TierTable = TIERS,
+): string {
+  const current = getModel(line.modelId);
+  const price =
+    result.monthlySavings < NOISE
+      ? "There is nothing to save here."
+      : `The cheapest plan would save ${formatUsd(result.monthlySavings)} a month, which isn't worth the work.`;
+  if (isUnrated(line) || ACCEPTED_TIERS[line.quality].includes(tierFor(tiers, line, current.id))) return price;
+  return `${price} That is about the price only: public benchmarks rate ${current.name} below your quality bar for this kind of work, so check its answers.`;
+}
 
 /** "saves $90 a month" / "adds $12 a month" / "no change". */
 export function describeSaving(monthly: number): string {
