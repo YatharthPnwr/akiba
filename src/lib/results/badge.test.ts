@@ -33,6 +33,14 @@ describe("badgeData", () => {
     expect(badge.headlineCaption).toMatch(/already well spent/);
   });
 
+  it("never crosses out a model it tells you to keep", () => {
+    const tiny: WorkloadLine = { ...newLine("a"), requestsPerMonth: 900 };
+    const result = runEngine([tiny]);
+    // The engine does find a cheaper model here. It just isn't worth the move.
+    expect(result.lines[0].finalState.segments[0].modelId).not.toBe(tiny.modelId);
+    expect(badgeData(result, [tiny], ISSUED).swap).toEqual({ from: tiny.modelId, to: [tiny.modelId] });
+  });
+
   it("summarises several lines and handles a zero bill", () => {
     const zero: WorkloadLine = { ...newLine("a"), label: "Search", requestsPerMonth: 0 };
     const lines = [zero, newLine("b"), newLine("c")];

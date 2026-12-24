@@ -39,6 +39,7 @@ export function badgeData(result: EngineResult, lines: readonly WorkloadLine[], 
   const first = lines[0]?.label?.trim() || "Untitled line";
   const workload = lines.length > 1 ? `${first} +${lines.length - 1} more` : first;
   const efficient = flag === "efficient";
+  const swap = mainSwap(lines, result);
 
   return {
     efficient,
@@ -48,7 +49,8 @@ export function badgeData(result: EngineResult, lines: readonly WorkloadLine[], 
     optimised: `${formatUsdWhole(totals.optimisedMonthly)}/mo`,
     cut: share === null ? "—" : `${Math.round(share * 100)}%`,
     left: share === null ? 1 : 1 - share,
-    swap: mainSwap(lines, result),
+    // Too little to save to be worth a move, so the pass keeps today's model.
+    swap: efficient ? { from: swap.from, to: [swap.from] } : swap,
     workload,
     issued: issuedFormat.format(issuedOn),
   };
