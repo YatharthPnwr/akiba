@@ -6,7 +6,7 @@
 
 Before trusting them, Claude Code and I broke the engine on purpose, by adding one cent of fake saving to every step, to see the tests catch it. The report still said "5 passed". The only sign of trouble was an "unhandled rejection" further down the output.
 
-That message was the clue. The rule was failing, but only after the test had already been marked as passed, so the likely cause was the test runner not waiting for the check to finish. It wasn't. In fast-check 5, `fc.assert` returns a promise, and we were calling it without `await`. We made each test `async`, awaited the check, ran it against the broken engine again, and it failed as it should.
+That message was the clue. The rule was failing, but only after the test had already been marked as passed, so I suspected the test runner wasn't waiting for the check to finish. That was it: in fast-check 5, `fc.assert` returns a promise, and we were calling it without `await`. We made each test `async`, awaited the check, ran it against the broken engine again, and it failed as it should.
 
 Then we removed the fake cent and one test still failed. This one was a real bug. If every request in a workload was marked easy, routing sent 100% of them to the small model but kept an empty 0% slice on the big one, and told the user to "keep the rest" on a model that got nothing. The cost was right, so nobody would have noticed it by looking at totals. Now the whole line moves to the small model and the message says so.
 

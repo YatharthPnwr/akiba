@@ -116,5 +116,6 @@ The brief rules out questions during the week, so these are the calls made where
 - **A mistyped report link ended at a bare "404" with no way back.** Shared links are how Akiba spreads, so there's now a proper page that leads to the calculator. It still returns HTTP 200 with a `noindex` tag. Next.js has started streaming the page by the time the lookup fails, so the status can't change. Left as it is.
 
 ### Checks on the live site
+- Lighthouse, mobile, on the finished site: performance 99, accessibility 100, best practices 100, SEO 100. Accessibility was 93 earlier in the evening, because the receipt's list had the wrong markup.
 - Checked by script on the live site: a real description from start to shared report, the lead form, a bill too small to improve, a phone-sized screen, keyboard only, dark mode and reduced motion. No console errors.
 - One test lead ("Akiba QA test") and a few test reports from these checks are in the database.

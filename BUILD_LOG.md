@@ -125,6 +125,7 @@
 - A review step. What the AI understood is shown first, with its estimates highlighted, and nothing is priced until you confirm it.
 - Added Claude Opus 5.6 and Sonnet 5.6, which came out on 21 December, and checked the other providers' list prices again.
 - Tested the live site from start to finish and fixed what broke: a nightly job over 5,000 calls was read as 30 requests a month, three visitors at once used up the AI's free limit, the receipt was a cent out, and dead report links led nowhere.
+- Lighthouse on mobile for the live site: performance 99, accessibility 100, best practices 100.
 - Wrote the README, architecture, tests, go-to-market, unit economics, metrics and retro documents, and recorded the demo.
 - Claude Code did most of today's building and drafting on my instructions. RETRO.md, question 4, has the details.
 - Assumptions made today are listed in DEVLOG.md (2026-12-24).
