@@ -96,3 +96,20 @@ The brief rules out questions during the week, so these are the calls made where
 - **Claude Opus 5.6 and Sonnet 5.6 came out on 21 December, two days after the catalog was written.** Anthropic's docs now file Opus 5.5 and Sonnet 5.5 under legacy models. Same prices ($4 / $20 and $2 / $10), so no saved number changes, but Akiba never recommends a legacy model, so leaving the old pair in place would have meant recommending models their own provider is retiring. The 5.6 pair is now in the catalog and the tier table, and 5.5 is accepted as input only.
 - **Both new models score "frontier"** (Intelligence Index 65 and 59). Sonnet 5.5 was "strong" at 52. In practice, "must stay frontier" lines now have a $2 / $10 option from Anthropic.
 - **The other five providers' list prices were re-read the same day and had not moved.** Their rows keep the 19 December date because the caching and batch pages behind them were not all re-read.
+
+### Decisions
+- **The page is designed as a shop receipt.** Akiba is short for Akihabara, the Tokyo district of discount electronics shops, and the product goes through a bill line by line. The receipt shows the real engine result, stays on screen while you edit, and is also the share image.
+- **Nothing is priced until the visitor confirms what the AI understood.** Until today the draft from the description box showed a monthly cost next to each line, but the brief says the fields must be reviewed "before any cost is calculated". There's now a review step with every estimate highlighted and no dollar figures.
+- **Each suggested model says what you trade for the price:** whether it's rated above, below or level with today's model for that task, and whether you'd have to change provider. Models we don't rate (legacy and preview) say so instead of being called "unsuitable".
+- **The lead form asks for a monthly spend band,** as the brief lists. It's optional and separate from the spend we calculate, because someone may enter only one of their workloads.
+- **The page is rendered on the server with the example workload,** and saved lines replace it once the browser takes over. Before, the form waited for JavaScript behind a grey placeholder.
+- **The footer says Meterline is fictional.** The lead form is real and public, so a stranger who finds it should know that nobody will call them.
+
+### Bugs
+- **The receipt was a cent out.** Each printed line was rounded on its own, so the lines came to $55.17 under a total of $55.16. The engine's own numbers were exact. `roundToTotal` now puts the leftover cent on the largest line, so what's printed adds up.
+- **Server logs could contain what a visitor typed.** When Groq returned an error, the whole response was logged, and it can quote the answer built from the description. Only the status and error code are logged now, which matches what the FAQ promises.
+- **The page scrolled sideways on phones.** One-column grids had no `minmax(0, 1fr)`, so a long model name stretched the page to 451px on a 375px screen.
+- **An unknown report address returns HTTP 200,** with a "not found" page and a `noindex` tag. Next.js has started streaming the page by the time the lookup fails, so the status can't change. Left as it is.
+
+### Checks on the live site
+- Lighthouse, mobile: performance 99, accessibility 93, best practices 100, SEO 100. The accessibility points were lost to the markup of the receipt's list, fixed the same evening.
