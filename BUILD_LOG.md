@@ -116,3 +116,25 @@
 **Stuck on:** Nothing.
 
 **Tomorrow:** Landing page polish, all remaining docs, a full check of the live site, then submit.
+
+## Day 7 — 2026-12-24
+**Hours worked:** 2
+
+**Shipped today:**
+- Redesigned the whole site as a shop receipt: a landing page that starts with the description box, a results page, the shared report page and its preview image. Works on phones, in dark mode and with a keyboard only.
+- A review step. What the AI understood is shown first, with its estimates highlighted, and nothing is priced until you confirm it.
+- Added Claude Opus 5.6 and Sonnet 5.6, which came out on 21 December, and checked the other providers' list prices again.
+- Tested the live site from start to finish and fixed what broke: a nightly job over 5,000 calls was read as 30 requests a month, three visitors at once used up the AI's free limit, the receipt was a cent out, and dead report links led nowhere.
+- Wrote the README, architecture, tests, go-to-market, unit economics, metrics and retro documents, and recorded the demo.
+- Claude Code did most of today's building and drafting on my instructions. RETRO.md, question 4, has the details.
+- Assumptions made today are listed in DEVLOG.md (2026-12-24).
+
+**Learned:**
+- One correct answer from an LLM proves very little. A sentence almost the same as today's broken one had worked on 22 December. The check that catches it now is in code, not in the prompt.
+- The biggest savings can be the worst leads. My sample support bot saves 95% and leaves Meterline almost nothing to earn on. That changed the North Star metric to the spend that's left, not the savings.
+- Launches bring fewer users than I expected. One founder on X said fifth place on Product Hunt got them 13 users.
+
+**Stuck on:**
+- Customer conversations. None of the three is finished. I asked only two people on day 1 and should have asked ten. CUSTOMER_CONVERSATIONS.md says so.
+
+**Tomorrow:** Nothing planned, because this is the submission. Next would be the three conversations, then a verified domain so the report can be emailed.
