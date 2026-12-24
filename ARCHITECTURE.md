@@ -70,7 +70,7 @@ Tagging a ticket is mostly routine, while a wrong step early in an agent's run s
 - **Next.js on Vercel:** the API key stays on the server, the pages arrive as HTML, share images are built in, and it's one repo to deploy. A separate backend would have added work without solving a problem I had.
 - **A pure engine with no network or database calls:** it runs in both places, answers as you type, and can be tested with 1,000 random workloads per rule in under a second.
 - **Neon Postgres with Drizzle:** reports are JSON, leads are rows, and rate limits need an atomic counter. One database does all three.
-- **Hand-made chart and receipt:** they're HTML and CSS, so there's no chart library to download. The 3D badge loads only when you scroll near it.
+- **Hand-made diagrams, chart and receipt:** they're HTML, CSS and small SVGs, so there's no chart library to download, and they render on the server for shared reports. The 3D badge loads only when you scroll near it.
 
 ## Keeping the LLM cheap and fast
 

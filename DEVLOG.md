@@ -104,7 +104,10 @@ The brief rules out questions during the week, so these are the calls made where
 - **The lead form asks for a monthly spend band,** as the brief lists. It's optional and separate from the spend we calculate, because someone may enter only one of their workloads.
 - **The page is rendered on the server with the example workload,** and saved lines replace it once the browser takes over. Before, the form waited for JavaScript behind a grey placeholder.
 - **The footer says Meterline is fictional.** The lead form is real and public, so a stranger who finds it should know that nobody will call them.
-
+- **Pictures first, sentences second.** The first version of the results explained every change in words. Now each line is a small flow diagram: today's model crossed out, what takes over, and a fork with ten dots when easy requests are routed. The one-sentence reason stays under it, screen readers get the same plan as text, and the step-by-step detail is still one click away.
+- **The lever chart starts from the bill, not from zero.** Separate bars showed five savings. Now each bar begins where the last step ended, so you can see that nothing is counted twice.
+- **The drawings under "How it works" use a real calculation.** The page runs the engine on one example bill when it's built, and a test fails if a price change makes any of the five steps stop saving on it.
+- **Model logos are path data copied into the repo** from an MIT-licensed icon set (`assets/README.md`), so there is no icon package to ship and no request to another site. They belong to their owners.
 - **Fifteen descriptions an hour per visitor instead of eight.** An office shares one IP, and the daily cap already protects the quota.
 
 ### Bugs
@@ -112,6 +115,7 @@ The brief rules out questions during the week, so these are the calls made where
 - **The third visitor in the same second got an error.** Groq's free plan limits tokens per minute for each model. A second model with its own limit now takes over, and "busy" no longer claims to be the daily limit.
 - **The receipt was a cent out.** Each printed line was rounded on its own, so the lines came to $55.17 under a total of $55.16. The engine's own numbers were exact. `roundToTotal` now puts the leftover cent on the largest line, so what's printed adds up.
 - **Server logs could contain what a visitor typed.** When Groq returned an error, the whole response was logged, and it can quote the answer built from the description. Only the status and error code are logged now, which matches what the FAQ promises.
+- **A small bill read "$0 to $0 a month".** Headline figures were rounded to whole dollars. Under a dollar they now keep the cents.
 - **The page scrolled sideways on phones.** One-column grids had no `minmax(0, 1fr)`, so a long model name stretched the page to 451px on a 375px screen.
 - **A mistyped report link ended at a bare "404" with no way back.** Shared links are how Akiba spreads, so there's now a proper page that leads to the calculator. It still returns HTTP 200 with a `noindex` tag. Next.js has started streaming the page by the time the lookup fails, so the status can't change. Left as it is.
 
