@@ -10,6 +10,7 @@ import {
 } from "./fields";
 import { newLine, STARTER_WORKLOAD } from "./lines";
 import { loadWorkload, saveWorkload, STORAGE_KEY } from "./storage";
+import { createWorkloadStore } from "./store";
 
 /** In-memory stand-in for localStorage. */
 function memoryStorage(initial: Record<string, string> = {}) {
@@ -117,5 +118,48 @@ describe("loadWorkload / saveWorkload", () => {
     expect(loadWorkload(refusing).status).toBe("starter");
     expect(saveWorkload(refusing, [newLine("a")])).toBe(false);
     expect(saveWorkload(null, [newLine("a")])).toBe(false);
+  });
+});
+
+describe("workload store", () => {
+  function fakeStorage(refuse = false) {
+    const data = new Map<string, string>();
+    return {
+      data,
+      storage: {
+        getItem: (k: string) => data.get(k) ?? null,
+        setItem: (k: string, v: string) => {
+          if (refuse) throw new Error("QuotaExceededError");
+          data.set(k, v);
+        },
+      } as unknown as Storage,
+    };
+  }
+
+  it("renders the example on the server, whatever the browser has saved", () => {
+    const store = createWorkloadStore(() => null);
+    expect(store.getServerSnapshot().status).toBe("starter");
+    expect(store.getServerSnapshot()).toBe(store.getServerSnapshot()); // React needs a stable object.
+  });
+
+  it("saves a change, tells subscribers and finds it again on the next load", () => {
+    const { storage } = fakeStorage();
+    const store = createWorkloadStore(() => storage);
+    let calls = 0;
+    const stop = store.subscribe(() => calls++);
+    const line = { ...STARTER_WORKLOAD[0], label: "Renamed" };
+    store.set([line]);
+    stop();
+    store.set([line]);
+    expect(calls).toBe(1);
+    expect(store.getSnapshot()).toMatchObject({ status: "saved", persisted: true });
+    expect(createWorkloadStore(() => storage).getSnapshot().lines[0].label).toBe("Renamed");
+  });
+
+  it("keeps working when the browser refuses to save, and says so", () => {
+    const store = createWorkloadStore(() => fakeStorage(true).storage);
+    store.set([{ ...STARTER_WORKLOAD[0], label: "Unsaved" }]);
+    expect(store.getSnapshot()).toMatchObject({ persisted: false });
+    expect(store.getSnapshot().lines[0].label).toBe("Unsaved");
   });
 });
