@@ -24,7 +24,7 @@ It costs something. There's now a cache lifetime for every provider, and three o
 
 ## 3. How the intake prompt evolved
 
-The prompt turns a sentence like "we run a support bot, 3,000 chats a day" into form fields. It went through three versions in one afternoon, all tested on the live site.
+The prompt turns a sentence like "we run a support bot, 3,000 chats a day" into form fields. It went through three versions in one afternoon and two more on the last day, all tested on the live site.
 
 **Version 1 gave a correct answer and still failed.** The model worked out 240,000 requests a month and matched the right model, but it listed `easyShare` among the fields it had estimated, and my schema didn't allow that there. Groq rejects the whole answer when one value is off. I allowed the field, and answers Groq rejects now get a second chance through my own validation.
 
@@ -35,6 +35,8 @@ The prompt turns a sentence like "we run a support bot, 3,000 chats a day" into 
 The model took "short" literally and answered 20 input tokens and 5 output tokens per request. No real prompt is that small, because even a short one carries instructions. Input cost came out about ten times too low, which would have made a real bill look like nothing. Version 3 says that even a "short" prompt is never below 150 input tokens, and the same sentence now gives 200 in and 50 out.
 
 The same round of tests found a second mistake. "500 queries an hour during work hours" became 360,000 a month, because the model multiplied by every hour in the month. The prompt now says to use 176 working hours, and the answer is 88,000.
+
+**The worst one turned up on the last day.** "Every night we also summarise 5,000 sales calls" came back as 30 requests a month, one per night, so a job costing over $1,000 a month was priced at 26 cents. A similar sentence had worked two days earlier. The prompt now says to count every item, and because I no longer trust the prompt alone, the code flags any count that low.
 
 The biggest change wasn't in the prompt. I stopped expecting it to be right every time. The model must leave a field empty if the text doesn't say, everything it estimates is highlighted, and nothing is priced until the visitor has checked it.
 

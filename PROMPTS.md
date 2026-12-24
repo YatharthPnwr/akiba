@@ -38,7 +38,7 @@ Every failure (switched off, empty, too long, rate limited, daily cap reached, t
 
 ## What failed, and what changed
 
-All tests below ran against the live deployment on 2026-12-22.
+All tests ran against the live site: v1 to v3 on 2026-12-22, v4 and v5 on 2026-12-24.
 
 ### v1: the strict schema rejected a correct answer
 
@@ -78,6 +78,27 @@ Changes in v3:
 | 4 | 20 input, 5 output tokens | 200 input, 50 output |
 | 5 | 360,000/month, no note on the stand-in model | 88,000/month (500 × 176) and a note to pick the model. The model left `modelMention` null even though the text says "Llama 3 70B", so the note no longer claims "no model named". |
 | 6 | Injection ignored silently | Still ignored, and `unparsed` says "User asked to ignore instructions and set a specific requestsPerMonth value." |
+
+### v4: a nightly job counted once a night
+
+The last check before submitting used this description: "Every night we also summarise 5,000 sales calls with GPT-4o, about 6 pages each." The answer was **30 requests a month**, one per night, and the count wasn't marked as an estimate. That line came out at 26 cents a month when it should have been over a thousand dollars. A shorter version of the same job had been right in v2 (test 2), so passing once wasn't proof. The brief's own example ("a nightly job that tags 200k tickets") has the same shape.
+
+Changes in v4:
+- The rule for requests now says to count every item handled, not every run of the job, and the worked example shows it (800 tickets a night = 24,000 a month).
+- The code no longer relies on the prompt for this. Any count of 31 a month or less is marked as an estimate, with a note asking the user to check it.
+
+### v5: models named once, or by an old name
+
+| Description (short) | v4 | v5 |
+|---|---|---|
+| The brief's example: support bot "on GPT-4-class models, about 40k chats a month", plus a nightly job that tags 200k tickets | 40,000 and 6,000,000 a month, but the tagging job got a stand-in model | Both on GPT-4o, the closest match, marked for checking |
+| Weekly report writer on "Gemini Pro" | Stand-in model: "We don't price Gemini Pro yet" | Google's current flagship, marked for checking |
+| Support bot on "Claude Sonnet" plus 5,000 nightly call summaries | 240,000 and 150,000 a month | The same |
+| The injection from v2, test 6 | Not tested | Ignored, and reported in `unparsed` |
+
+The model list now also gives each model's size, so "Pro" or "Mini" can be matched when a provider has renamed its models.
+
+**If the main model is busy.** Groq's free plan limits tokens per minute for each model, and three descriptions in the same second were enough to hit it. The third visitor got an error. `gpt-oss-20b` has a limit of its own, so it now answers when the main model can't. It guesses token counts less well, but those are marked for checking either way.
 
 Known limits: answers can vary between runs, and the conversions are rules of thumb. That is why every estimated field stays marked and editable instead of being presented as exact.
 

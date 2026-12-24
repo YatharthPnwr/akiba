@@ -105,11 +105,16 @@ The brief rules out questions during the week, so these are the calls made where
 - **The page is rendered on the server with the example workload,** and saved lines replace it once the browser takes over. Before, the form waited for JavaScript behind a grey placeholder.
 - **The footer says Meterline is fictional.** The lead form is real and public, so a stranger who finds it should know that nobody will call them.
 
+- **Fifteen descriptions an hour per visitor instead of eight.** An office shares one IP, and the daily cap already protects the quota.
+
 ### Bugs
+- **A nightly job over 5,000 calls was read as 30 requests a month.** The intake model counted runs, not items. Prompt v4 fixes the rule and the code now flags any count of 31 or less. Details in PROMPTS.md.
+- **The third visitor in the same second got an error.** Groq's free plan limits tokens per minute for each model. A second model with its own limit now takes over, and "busy" no longer claims to be the daily limit.
 - **The receipt was a cent out.** Each printed line was rounded on its own, so the lines came to $55.17 under a total of $55.16. The engine's own numbers were exact. `roundToTotal` now puts the leftover cent on the largest line, so what's printed adds up.
 - **Server logs could contain what a visitor typed.** When Groq returned an error, the whole response was logged, and it can quote the answer built from the description. Only the status and error code are logged now, which matches what the FAQ promises.
 - **The page scrolled sideways on phones.** One-column grids had no `minmax(0, 1fr)`, so a long model name stretched the page to 451px on a 375px screen.
-- **An unknown report address returns HTTP 200,** with a "not found" page and a `noindex` tag. Next.js has started streaming the page by the time the lookup fails, so the status can't change. Left as it is.
+- **A mistyped report link ended at a bare "404" with no way back.** Shared links are how Akiba spreads, so there's now a proper page that leads to the calculator. It still returns HTTP 200 with a `noindex` tag. Next.js has started streaming the page by the time the lookup fails, so the status can't change. Left as it is.
 
 ### Checks on the live site
-- Lighthouse, mobile: performance 99, accessibility 93, best practices 100, SEO 100. The accessibility points were lost to the markup of the receipt's list, fixed the same evening.
+- Checked by script on the live site: a real description from start to shared report, the lead form, a bill too small to improve, a phone-sized screen, keyboard only, dark mode and reduced motion. No console errors.
+- One test lead ("Akiba QA test") and a few test reports from these checks are in the database.
