@@ -89,3 +89,10 @@ The brief rules out questions during the week, so these are the calls made where
 - **An unknown model name never reaches the engine.** The schema restricts `modelId` to catalog ids, and the server checks again: an unmatched model becomes a stand-in with a note asking the user to pick. Numbers are clamped to the form's limits, and a share given as 60 is read as 60%.
 - **No transactional email (decided today).** Email providers deliver to arbitrary addresses only from a verified domain, and buying one for a take-home wasn't worth it. The lead form saves the report and the lead together and shows the report link on screen; the gap is disclosed in the README.
 - **Leads store the server's numbers, not the browser's.** `/api/leads` saves the workload as a report first, runs the engine on the server, and stores current spend and monthly savings on the lead, so Meterline can sort leads by size without trusting anything the browser sent.
+
+## 2026-12-24
+
+### Prices re-checked
+- **Claude Opus 5.6 and Sonnet 5.6 came out on 21 December, two days after the catalog was written.** Anthropic's docs now file Opus 5.5 and Sonnet 5.5 under legacy models. Same prices ($4 / $20 and $2 / $10), so no saved number changes, but Akiba never recommends a legacy model, so leaving the old pair in place would have meant recommending models their own provider is retiring. The 5.6 pair is now in the catalog and the tier table, and 5.5 is accepted as input only.
+- **Both new models score "frontier"** (Intelligence Index 65 and 59). Sonnet 5.5 was "strong" at 52. In practice, "must stay frontier" lines now have a $2 / $10 option from Anthropic.
+- **The other five providers' list prices were re-read the same day and had not moved.** Their rows keep the 19 December date because the caching and batch pages behind them were not all re-read.

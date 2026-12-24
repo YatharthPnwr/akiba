@@ -82,7 +82,7 @@ describe("the engine with the real tiers", () => {
     const result = runEngine([
       {
         id: "support",
-        modelId: "anthropic/claude-opus-5-5",
+        modelId: "anthropic/claude-opus-5-6",
         requestsPerMonth: 50_000,
         inputTokens: 1_500,
         outputTokens: 300,

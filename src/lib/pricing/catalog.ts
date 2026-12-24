@@ -87,6 +87,8 @@ export const PROVIDER_NAMES: Record<ProviderId, string> = {
 };
 
 const CHECKED = "2026-12-19";
+/** Re-read after Claude Opus 5.6 and Sonnet 5.6 came out on 21 Dec. */
+const ANTHROPIC_CHECKED = "2026-12-24";
 const LIFETIME_CHECKED = "2026-12-20";
 
 /**
@@ -311,12 +313,12 @@ export const CATALOG: readonly ModelPrice[] = [
     },
     batch: anthropicBatch,
     sourceUrl: ANTHROPIC_PRICING,
-    checkedOn: CHECKED,
+    checkedOn: ANTHROPIC_CHECKED,
   },
   {
-    id: "anthropic/claude-opus-5-5",
+    id: "anthropic/claude-opus-5-6",
     provider: "anthropic",
-    name: "Claude Opus 5.5",
+    name: "Claude Opus 5.6",
     size: "flagship",
     inputPerM: 4,
     outputPerM: 20,
@@ -330,12 +332,12 @@ export const CATALOG: readonly ModelPrice[] = [
     },
     batch: anthropicBatch,
     sourceUrl: ANTHROPIC_PRICING,
-    checkedOn: CHECKED,
+    checkedOn: ANTHROPIC_CHECKED,
   },
   {
-    id: "anthropic/claude-sonnet-5-5",
+    id: "anthropic/claude-sonnet-5-6",
     provider: "anthropic",
-    name: "Claude Sonnet 5.5",
+    name: "Claude Sonnet 5.6",
     size: "mid",
     inputPerM: 2,
     outputPerM: 10,
@@ -349,7 +351,7 @@ export const CATALOG: readonly ModelPrice[] = [
     },
     batch: anthropicBatch,
     sourceUrl: ANTHROPIC_PRICING,
-    checkedOn: CHECKED,
+    checkedOn: ANTHROPIC_CHECKED,
   },
   {
     id: "anthropic/claude-haiku-5-5",
@@ -369,9 +371,49 @@ export const CATALOG: readonly ModelPrice[] = [
     batch: anthropicBatch,
     priceValidUpToInputTokens: 100_000,
     sourceUrl: ANTHROPIC_PRICING,
-    checkedOn: CHECKED,
+    checkedOn: ANTHROPIC_CHECKED,
     notes:
       "Prompts over 100,000 input tokens are billed at $0.50 input / $2.50 output.",
+  },
+  {
+    id: "anthropic/claude-opus-5-5",
+    provider: "anthropic",
+    name: "Claude Opus 5.5",
+    size: "flagship",
+    legacy: true,
+    inputPerM: 4,
+    outputPerM: 20,
+    cache: {
+      readPerM: 0.2,
+      writePerM: 5,
+      minPrefixTokens: 512,
+      automatic: false,
+      lifetime: LIFETIME.anthropic,
+      sourceUrl: ANTHROPIC_CACHE,
+    },
+    batch: anthropicBatch,
+    sourceUrl: ANTHROPIC_PRICING,
+    checkedOn: ANTHROPIC_CHECKED,
+  },
+  {
+    id: "anthropic/claude-sonnet-5-5",
+    provider: "anthropic",
+    name: "Claude Sonnet 5.5",
+    size: "mid",
+    legacy: true,
+    inputPerM: 2,
+    outputPerM: 10,
+    cache: {
+      readPerM: 0.1,
+      writePerM: 2.5,
+      minPrefixTokens: 512,
+      automatic: false,
+      lifetime: LIFETIME.anthropic,
+      sourceUrl: ANTHROPIC_CACHE,
+    },
+    batch: anthropicBatch,
+    sourceUrl: ANTHROPIC_PRICING,
+    checkedOn: ANTHROPIC_CHECKED,
   },
   {
     id: "anthropic/claude-sonnet-4-6",
@@ -391,7 +433,7 @@ export const CATALOG: readonly ModelPrice[] = [
     },
     batch: anthropicBatch,
     sourceUrl: ANTHROPIC_PRICING,
-    checkedOn: CHECKED,
+    checkedOn: ANTHROPIC_CHECKED,
   },
   {
     id: "anthropic/claude-haiku-4-5",
@@ -411,7 +453,7 @@ export const CATALOG: readonly ModelPrice[] = [
     },
     batch: anthropicBatch,
     sourceUrl: ANTHROPIC_PRICING,
-    checkedOn: CHECKED,
+    checkedOn: ANTHROPIC_CHECKED,
   },
 
   // ---------------------------------------------------------------- Google

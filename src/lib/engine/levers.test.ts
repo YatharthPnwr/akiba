@@ -14,8 +14,8 @@ import type { TierTable, WorkloadLine } from "./types";
 /** Fixture tiers so these tests don't depend on the real MODEL_TIERS data. */
 const tiers: TierTable = {
   extraction: {
-    "anthropic/claude-opus-5-5": "frontier",
-    "anthropic/claude-sonnet-5-5": "strong",
+    "anthropic/claude-opus-5-6": "frontier",
+    "anthropic/claude-sonnet-5-6": "strong",
     "anthropic/claude-haiku-5-5": "workable",
   },
   chat: {},
@@ -23,14 +23,14 @@ const tiers: TierTable = {
   code: {},
   rag: {},
   agentic: {
-    "anthropic/claude-opus-5-5": "frontier",
+    "anthropic/claude-opus-5-6": "frontier",
     "anthropic/claude-haiku-5-5": "workable",
   },
 };
 const ctx: EngineContext = { catalog: CATALOG, tiers };
 
-const opus = getModel("anthropic/claude-opus-5-5"); // $4 in / $20 out
-const sonnet = getModel("anthropic/claude-sonnet-5-5");
+const opus = getModel("anthropic/claude-opus-5-6"); // $4 in / $20 out
+const sonnet = getModel("anthropic/claude-sonnet-5-6");
 const haiku = getModel("anthropic/claude-haiku-5-5"); // $0.10 in / $0.50 out
 
 /** A ticket tagger on Opus: 10k requests/month, 2,000 in + 500 out tokens. */

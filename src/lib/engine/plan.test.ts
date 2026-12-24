@@ -4,7 +4,7 @@ import { monthlyCost } from "./cost";
 import { initialState, lineCost, type PlanState } from "./plan";
 import type { WorkloadLine } from "./types";
 
-const sonnet = getModel("anthropic/claude-sonnet-5-5"); // $2 in / $10 out
+const sonnet = getModel("anthropic/claude-sonnet-5-6"); // $2 in / $10 out
 const haiku = getModel("anthropic/claude-haiku-5-5");
 
 /** 10k requests/month on Sonnet, 2,000 input + 500 output tokens each. */

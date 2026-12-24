@@ -41,7 +41,7 @@ export const STARTER_WORKLOAD: readonly WorkloadLine[] = [
   {
     id: "example-1",
     label: "Support chatbot",
-    modelId: "anthropic/claude-sonnet-5-5",
+    modelId: "anthropic/claude-sonnet-5-6",
     requestsPerMonth: 50_000,
     inputTokens: 1_500,
     outputTokens: 300,

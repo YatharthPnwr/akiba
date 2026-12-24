@@ -54,17 +54,22 @@ export interface ModelEvidence {
   /** Page the GDPval Elo was read from, if not the GDPval leaderboard. */
   gdpvalUrl?: string;
   note?: string;
+  /** When this row was read, if later than TIERS_CHECKED. */
+  checkedOn?: string;
 }
+
+const INDEX_511 =
+  "Released 21 December 2026, so it was read later than the other rows; its page labels the index v5.1.1. The scores for Fable 5.2, GPT-6.3 Astra, GPT-6.2 Sol, Gemini 4 Carbon, Haiku 5.5 and GPT-6 Luna were re-read the same day and had not moved.";
 
 /** Scores as published, checked on TIERS_CHECKED. Legacy and preview models are not tiered. */
 export const EVIDENCE: readonly ModelEvidence[] = [
+  { modelId: "anthropic/claude-opus-5-6", sourceName: "Claude Opus 5.6 (Max, Default Fallback)", index: 65, gdpvalElo: 1769, checkedOn: "2026-12-24", note: INDEX_511 },
   { modelId: "anthropic/claude-fable-5-2", sourceName: "Claude Fable 5.2 (Max, Default Fallback)", index: 62, gdpvalElo: 1833 },
   { modelId: "openai/gpt-6.3-astra", sourceName: "GPT-6.3 Astra (Max)", index: 61 },
-  { modelId: "anthropic/claude-opus-5-5", sourceName: "Claude Opus 5.5 (Max, Default Fallback)", index: 55, gdpvalElo: 1866 },
+  { modelId: "anthropic/claude-sonnet-5-6", sourceName: "Claude Sonnet 5.6 (Max, Default Fallback)", index: 59, gdpvalElo: 1804, checkedOn: "2026-12-24", note: INDEX_511 },
   { modelId: "google/gemini-4-carbon", sourceName: "Gemini 4 Carbon (High)", index: 55, gdpvalElo: 1733 },
   { modelId: "google/gemini-helium", sourceName: "Gemini Helium (Xhigh)", index: 55 },
   { modelId: "openai/gpt-6.2-sol", sourceName: "GPT-6.2 Sol (Max)", index: 54, gdpvalElo: 1549 },
-  { modelId: "anthropic/claude-sonnet-5-5", sourceName: "Claude Sonnet 5.5 (Max, Default Fallback)", index: 52, gdpvalElo: 1838 },
   {
     modelId: "deepseek/deepseek-flash",
     sourceName: "DeepSeek V4.1 Flash 1214 (Max)",

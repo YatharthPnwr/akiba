@@ -10,8 +10,8 @@ import type { TierTable, WorkloadLine } from "./types";
 const tiers: TierTable = {
   chat: {
     "anthropic/claude-fable-5-2": "frontier",
-    "anthropic/claude-opus-5-5": "frontier",
-    "anthropic/claude-sonnet-5-5": "strong",
+    "anthropic/claude-opus-5-6": "frontier",
+    "anthropic/claude-sonnet-5-6": "strong",
     "google/gemini-3.8-flash": "strong",
     "openai/gpt-4o-mini": "strong", // legacy: must never be recommended
     "groq/qwen3.8-27b": "strong", // preview: must never be recommended
@@ -25,7 +25,7 @@ const tiers: TierTable = {
   agentic: {},
 };
 
-const opus = getModel("anthropic/claude-opus-5-5");
+const opus = getModel("anthropic/claude-opus-5-6");
 
 function line(overrides: Partial<WorkloadLine> = {}): WorkloadLine {
   return {
@@ -54,8 +54,8 @@ describe("chooseDowngrade", () => {
     expect(result.saving).toBeCloseTo(146.25, 6);
     expect(result.topOptions.map((c) => c.model.id)).toEqual([
       "google/gemini-3.8-flash",
-      "anthropic/claude-sonnet-5-5",
-      "anthropic/claude-opus-5-5",
+      "anthropic/claude-sonnet-5-6",
+      "anthropic/claude-opus-5-6",
     ]);
   });
 

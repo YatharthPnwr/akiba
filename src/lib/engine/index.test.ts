@@ -6,19 +6,19 @@ import type { TierTable, WorkloadLine } from "./types";
 /** Fixture tiers so these tests don't depend on the real MODEL_TIERS data. */
 const tiers: TierTable = {
   extraction: {
-    "anthropic/claude-opus-5-5": "frontier",
-    "anthropic/claude-sonnet-5-5": "strong",
+    "anthropic/claude-opus-5-6": "frontier",
+    "anthropic/claude-sonnet-5-6": "strong",
     "anthropic/claude-haiku-5-5": "workable",
   },
   chat: {
-    "anthropic/claude-opus-5-5": "frontier",
-    "anthropic/claude-sonnet-5-5": "strong",
+    "anthropic/claude-opus-5-6": "frontier",
+    "anthropic/claude-sonnet-5-6": "strong",
     "google/gemini-3.8-flash": "strong",
     "anthropic/claude-haiku-5-5": "workable",
   },
   code: {
     "groq/qwen3.8-27b": "strong", // preview: accepted as input, never recommended
-    "anthropic/claude-sonnet-5-5": "strong",
+    "anthropic/claude-sonnet-5-6": "strong",
   },
   summarisation: {},
   rag: {},
@@ -26,8 +26,8 @@ const tiers: TierTable = {
 };
 const ctx: EngineContext = { catalog: CATALOG, tiers };
 
-const opus = getModel("anthropic/claude-opus-5-5"); // $4 in / $20 out
-const sonnet = getModel("anthropic/claude-sonnet-5-5"); // $2 in / $10 out
+const opus = getModel("anthropic/claude-opus-5-6"); // $4 in / $20 out
+const sonnet = getModel("anthropic/claude-sonnet-5-6"); // $2 in / $10 out
 const haiku = getModel("anthropic/claude-haiku-5-5"); // $0.10 in / $0.50 out
 const gemini = getModel("google/gemini-3.8-flash");
 const qwen = getModel("groq/qwen3.8-27b"); // $0.80 in / $4 out, no caching, no batch

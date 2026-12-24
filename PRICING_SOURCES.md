@@ -41,32 +41,40 @@ This file is generated from `src/lib/pricing/catalog.ts` by `pnpm pricing:docs`,
 
 ## Anthropic
 
-- Claude Fable 5.2: input $8 / output $40 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-19
-  - Prompt caching: write $10 / read $0.2 per 1M tokens (opt-in, minimum prefix 512 tokens) — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-19
+- Claude Fable 5.2: input $8 / output $40 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-24
+  - Prompt caching: write $10 / read $0.2 per 1M tokens (opt-in, minimum prefix 512 tokens) — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-24
   - Cache lifetime: 5 minutes without use, as documented — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-20
-  - Batch: 50% off input and output; stacks with cache pricing — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-19
-- Claude Opus 5.5: input $4 / output $20 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-19
-  - Prompt caching: write $5 / read $0.2 per 1M tokens (opt-in, minimum prefix 512 tokens) — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-19
+  - Batch: 50% off input and output; stacks with cache pricing — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-24
+- Claude Opus 5.6: input $4 / output $20 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-24
+  - Prompt caching: write $5 / read $0.2 per 1M tokens (opt-in, minimum prefix 512 tokens) — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-24
   - Cache lifetime: 5 minutes without use, as documented — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-20
-  - Batch: 50% off input and output; stacks with cache pricing — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-19
-- Claude Sonnet 5.5: input $2 / output $10 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-19
-  - Prompt caching: write $2.5 / read $0.1 per 1M tokens (opt-in, minimum prefix 512 tokens) — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-19
+  - Batch: 50% off input and output; stacks with cache pricing — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-24
+- Claude Sonnet 5.6: input $2 / output $10 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-24
+  - Prompt caching: write $2.5 / read $0.1 per 1M tokens (opt-in, minimum prefix 512 tokens) — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-24
   - Cache lifetime: 5 minutes without use, as documented — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-20
-  - Batch: 50% off input and output; stacks with cache pricing — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-19
-- Claude Haiku 5.5: input $0.1 / output $0.5 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-19
-  - Prompt caching: write $0.125 / read $0.01 per 1M tokens (opt-in, minimum prefix 512 tokens) — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-19
+  - Batch: 50% off input and output; stacks with cache pricing — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-24
+- Claude Haiku 5.5: input $0.1 / output $0.5 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-24
+  - Prompt caching: write $0.125 / read $0.01 per 1M tokens (opt-in, minimum prefix 512 tokens) — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-24
   - Cache lifetime: 5 minutes without use, as documented — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-20
-  - Batch: 50% off input and output; stacks with cache pricing — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-19
+  - Batch: 50% off input and output; stacks with cache pricing — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-24
   - Prices apply to prompts up to 100,000 input tokens
   - Note: Prompts over 100,000 input tokens are billed at $0.50 input / $2.50 output.
-- Claude Sonnet 4.6 (legacy, accepted as input only): input $3 / output $15 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-19
-  - Prompt caching: write $3.75 / read $0.3 per 1M tokens (opt-in, minimum prefix 1,024 tokens) — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-19
+- Claude Opus 5.5 (legacy, accepted as input only): input $4 / output $20 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-24
+  - Prompt caching: write $5 / read $0.2 per 1M tokens (opt-in, minimum prefix 512 tokens) — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-24
   - Cache lifetime: 5 minutes without use, as documented — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-20
-  - Batch: 50% off input and output; stacks with cache pricing — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-19
-- Claude Haiku 4.5 (legacy, accepted as input only): input $1 / output $5 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-19
-  - Prompt caching: write $1.25 / read $0.1 per 1M tokens (opt-in, minimum prefix 4,096 tokens) — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-19
+  - Batch: 50% off input and output; stacks with cache pricing — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-24
+- Claude Sonnet 5.5 (legacy, accepted as input only): input $2 / output $10 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-24
+  - Prompt caching: write $2.5 / read $0.1 per 1M tokens (opt-in, minimum prefix 512 tokens) — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-24
   - Cache lifetime: 5 minutes without use, as documented — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-20
-  - Batch: 50% off input and output; stacks with cache pricing — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-19
+  - Batch: 50% off input and output; stacks with cache pricing — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-24
+- Claude Sonnet 4.6 (legacy, accepted as input only): input $3 / output $15 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-24
+  - Prompt caching: write $3.75 / read $0.3 per 1M tokens (opt-in, minimum prefix 1,024 tokens) — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-24
+  - Cache lifetime: 5 minutes without use, as documented — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-20
+  - Batch: 50% off input and output; stacks with cache pricing — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-24
+- Claude Haiku 4.5 (legacy, accepted as input only): input $1 / output $5 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-24
+  - Prompt caching: write $1.25 / read $0.1 per 1M tokens (opt-in, minimum prefix 4,096 tokens) — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-24
+  - Cache lifetime: 5 minutes without use, as documented — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-20
+  - Batch: 50% off input and output; stacks with cache pricing — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-24
 
 ## Google (Gemini)
 

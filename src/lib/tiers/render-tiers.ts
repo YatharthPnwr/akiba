@@ -46,7 +46,7 @@ function evidenceLine(p: Placement): string {
     parts.push(`Placed by judgment: "workable" for ${tasks.join(" and ")}, "unsuitable" for the rest.`);
   }
   if (e.note) parts.push(e.note);
-  parts.push(`Checked ${TIERS_CHECKED}.`);
+  parts.push(`Checked ${e.checkedOn ?? TIERS_CHECKED}.`);
   return parts.join(" ");
 }
 

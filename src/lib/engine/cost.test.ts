@@ -13,7 +13,7 @@ import type { WorkloadLine } from "./types";
 function line(overrides: Partial<WorkloadLine> = {}): WorkloadLine {
   return {
     id: "l1",
-    modelId: "anthropic/claude-sonnet-5-5",
+    modelId: "anthropic/claude-sonnet-5-6",
     requestsPerMonth: 10_000,
     inputTokens: 2_000,
     outputTokens: 500,
@@ -27,7 +27,7 @@ function line(overrides: Partial<WorkloadLine> = {}): WorkloadLine {
   };
 }
 
-const sonnet = getModel("anthropic/claude-sonnet-5-5"); // $2 in / $10 out
+const sonnet = getModel("anthropic/claude-sonnet-5-6"); // $2 in / $10 out
 const flash = getModel("google/gemini-3.8-flash"); // 4,096-token cache minimum
 const gptOss = getModel("groq/gpt-oss-120b"); // batch does not stack with cache
 const deepseek = getModel("deepseek/deepseek-v4-pro"); // no batch API

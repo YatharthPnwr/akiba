@@ -3,6 +3,6 @@
  * after prices or engine rules change. Bump when either changes.
  */
 /** Date the catalog prices were last checked (see PRICING_SOURCES.md). */
-export const PRICING_VERSION = "2026-12-19";
+export const PRICING_VERSION = "2026-12-24";
 /** Date of the last change to how the engine computes savings or tiers. */
-export const ENGINE_VERSION = "2026-12-21";
+export const ENGINE_VERSION = "2026-12-24";

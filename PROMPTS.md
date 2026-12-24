@@ -130,9 +130,11 @@ unparsed: null
 - openai/gpt-4o-mini: OpenAI GPT-4o mini (older)
 - openai/gpt-5.4-mini: OpenAI GPT-5.4 mini (older)
 - anthropic/claude-fable-5-2: Anthropic Claude Fable 5.2
-- anthropic/claude-opus-5-5: Anthropic Claude Opus 5.5
-- anthropic/claude-sonnet-5-5: Anthropic Claude Sonnet 5.5
+- anthropic/claude-opus-5-6: Anthropic Claude Opus 5.6
+- anthropic/claude-sonnet-5-6: Anthropic Claude Sonnet 5.6
 - anthropic/claude-haiku-5-5: Anthropic Claude Haiku 5.5
+- anthropic/claude-opus-5-5: Anthropic Claude Opus 5.5 (older)
+- anthropic/claude-sonnet-5-5: Anthropic Claude Sonnet 5.5 (older)
 - anthropic/claude-sonnet-4-6: Anthropic Claude Sonnet 4.6 (older)
 - anthropic/claude-haiku-4-5: Anthropic Claude Haiku 4.5 (older)
 - google/gemini-4-carbon: Google (Gemini) Gemini Carbon
@@ -198,9 +200,11 @@ unparsed: null
                   "openai/gpt-4o-mini",
                   "openai/gpt-5.4-mini",
                   "anthropic/claude-fable-5-2",
+                  "anthropic/claude-opus-5-6",
+                  "anthropic/claude-sonnet-5-6",
+                  "anthropic/claude-haiku-5-5",
                   "anthropic/claude-opus-5-5",
                   "anthropic/claude-sonnet-5-5",
-                  "anthropic/claude-haiku-5-5",
                   "anthropic/claude-sonnet-4-6",
                   "anthropic/claude-haiku-4-5",
                   "google/gemini-4-carbon",
