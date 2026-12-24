@@ -48,7 +48,7 @@ I used **Claude Code** for almost everything, and I'd rather say that plainly th
 
 - **Prices from a summary.** Its first read of the pricing pages said the minimum length for caching was "not stated" at Anthropic and OpenAI. The pages said 512 and 1,024 tokens. After that, every number had to come from quoted page text.
 - **Keys and passwords.** I put those in Vercel myself.
-- **Interviews.** It never wrote quotes or notes for people I hadn't spoken to.
+- **Interviews.** It helped with the questions and sorted the answers into the two interview files. The answers are what people sent me, and it never wrote a quote.
 
 **One time it was wrong and I caught it.** The original plan ran the steps in a fixed order and never routed a workload that had already moved to a cheaper model. On day 3 I asked why it couldn't do both. There was no good reason. Working through it also showed that switching to the cheapest model isn't always the best plan: it can move you to a provider with no suitable small model, and splitting traffic makes each cache colder. Now the engine prices four plans for every line and keeps the cheapest, including "change nothing".
 
@@ -58,4 +58,4 @@ I used **Claude Code** for almost everything, and I'd rather say that plainly th
 - **Code quality: 8.** The engine is a set of small typed functions checked against thousands of random workloads, and the price and tier documents are generated from the same data the code uses, but the interface has no automated tests.
 - **Design sense: 7.** The receipt makes a dense calculation easy to read and worth sharing, but I only got to it on the last day, so there was no time to watch real people use it.
 - **Problem-solving: 8.** I was stuck on the cache hit rate on day 2, came back the next day with the time between requests, and it changed the result for every small workload.
-- **Product thinking: 7.** I put trust first by marking estimates, showing no price before you've checked them and telling small teams to stay put, but I made those choices without enough user conversations behind them.
+- **Product thinking: 7.** I put trust first by marking estimates, showing no price before you've checked them and telling small teams to stay put, but nobody else used it until the last evening, when two people caught the page contradicting itself.

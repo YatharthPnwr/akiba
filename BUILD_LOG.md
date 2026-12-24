@@ -109,7 +109,7 @@
 ## Day 6 — 2026-12-23
 **Hours worked:** 0
 
-**Shipped today:** Nothing. The app itself was mostly done, and I was waiting for interview answers from the CEO I'd sent questions to on 20 December. The polish and the remaining docs move to the last day.
+**Shipped today:** Nothing. The app itself was mostly done, and I was waiting for interview answers from the CEO of NetWeb, who I'd sent questions to on 20 December. The polish and the remaining docs move to the last day.
 
 **Learned:** Nothing new.
 
@@ -127,6 +127,7 @@
 - A review step. What the AI understood is shown first, with its estimates highlighted, and nothing is priced until you confirm it.
 - Added Claude Opus 5.6 and Sonnet 5.6, which came out on 21 December, and checked the other providers' list prices again.
 - Tested the live site from start to finish and fixed what broke: a nightly job over 5,000 calls was read as 30 requests a month, three visitors at once used up the AI's free limit, the receipt was a cent out, and dead report links led nowhere.
+- Three people answered my interview questions in writing, and two of them tried Akiba on their own projects. Fixed what they caught the same evening: a bill that was already fine still crossed out the model, an AI agent was offered a batch discount it can't use, token counts they had typed were marked as our estimates, and a free model was given a bill. Also rewrote the parts of the intake prompt that missed their repeated input.
 - Lighthouse on mobile for the live site: performance 99, accessibility 100, best practices 100.
 - Wrote the README, architecture, tests, go-to-market, unit economics, metrics and retro documents, and recorded the demo.
 - Claude Code did most of today's building and drafting on my instructions. RETRO.md, question 4, has the details.
@@ -135,9 +136,10 @@
 **Learned:**
 - One correct answer from an LLM proves very little. A sentence almost the same as today's broken one had worked on 22 December. The check that catches it now is in code, not in the prompt.
 - The biggest savings can be the worst leads. My sample support bot saves 95% and leaves Meterline almost nothing to earn on. That changed the North Star metric to the spend that's left, not the savings.
+- Two people using it for ten minutes found more than my own testing did. I had fixed the crossed-out model on the savings pass that same evening and missed it on the receipt and the cards.
 - Launches bring fewer users than I expected. One founder on X said fifth place on Product Hunt got them 13 users.
 
 **Stuck on:**
-- Customer conversations. None of the three is finished. I asked only two people on day 1 and should have asked ten. CUSTOMER_CONVERSATIONS.md says so.
+- The CEO of NetWeb never replied. I reached out on 18 December and sent questions on the 20th. I asked only two people that first day and should have asked ten, so all three conversations happened on the last evening, in writing.
 
-**Tomorrow:** Nothing planned, because this is the submission. Next would be the three conversations, then a verified domain so the report can be emailed.
+**Tomorrow:** Nothing planned, because this is the submission. Next would be what the interviews asked for: uptime next to the price, rupee prices and usage import. Then a verified domain so the report can be emailed.

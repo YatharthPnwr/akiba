@@ -130,3 +130,13 @@ The brief rules out questions during the week, so these are the calls made where
 - Lighthouse, mobile, on the finished site: performance 99, accessibility 100, best practices 100, SEO 100. Accessibility was 93 earlier in the evening, because the receipt's list had the wrong markup.
 - Checked by script on the live site: a real description from start to shared report, the lead form, a bill too small to improve, a phone-sized screen, keyboard only, dark mode and reduced motion. No console errors.
 - One test lead ("Akiba QA test") and a few test reports from these checks are in the database.
+
+## 2026-12-24: what the interviews changed
+
+Two people ran their own projects through Akiba this evening ([CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md)). What changed, and what each change assumes:
+
+- **Agents never get a batch saving.** A nightly agent run can wait until morning, but each of its steps needs the answer to the one before it, so it can't be sent as one batch. The rule is in the engine and not only in the prompt, so it also holds for lines typed into the form. A line marked "already batching" keeps its discount, because that team knows better than we do.
+- **"Already efficient" is about the price only.** When the whole bill has less than $50 a month to save, the receipt and the cards keep today's model. If that model is rated below the quality bar, the card says so in a separate sentence.
+- **A token count found in the visitor's own text is theirs.** The AI had listed two typed numbers as its own estimates. Code now compares token counts with the numbers in the description ("6,000", "6k", "2 lakh"). Request counts are left out, because they usually need converting from a day to a month.
+- **Resent chat history counts as about half of the input.** That is a guess. The real share grows with the length of the conversation, so it is always highlighted for the visitor to check.
+- **A free or self-hosted model has nothing to save,** and the review note now says so. Akiba still prices the stand-in if the visitor carries on.

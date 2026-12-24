@@ -1,6 +1,6 @@
 # Tests
 
-149 automated tests in 21 files. 63 cover the cost engine and 13 cover validating LLM output (the brief asks for at least 5 and 2).
+155 automated tests in 21 files. 64 cover the cost engine and 16 cover validating LLM output (the brief asks for at least 5 and 2).
 
 ## Run them
 
@@ -21,18 +21,18 @@ They need no API keys, database or network. The same command runs on every push,
 | [`src/lib/engine/cost.test.ts`](src/lib/engine/cost.test.ts) | 14 | The cost formula: list prices, cache reads and writes, the minimum prefix, the traffic-based hit rate, and batch on only the share that can wait |
 | [`src/lib/engine/recommend.test.ts`](src/lib/engine/recommend.test.ts) | 6 | Which models qualify for a task and quality bar, the ranking, and the reason shown when nothing is cheaper |
 | [`src/lib/engine/plan.test.ts`](src/lib/engine/plan.test.ts) | 6 | Costing a line whose requests are split across two models |
-| [`src/lib/engine/levers.test.ts`](src/lib/engine/levers.test.ts) | 15 | Each lever on its own, including when it should do nothing |
+| [`src/lib/engine/levers.test.ts`](src/lib/engine/levers.test.ts) | 16 | Each lever on its own, including when it should do nothing |
 | [`src/lib/engine/index.test.ts`](src/lib/engine/index.test.ts) | 10 | Choosing between the four plans, totals, and the efficient and high-savings flags |
 | [`src/lib/engine/properties.test.ts`](src/lib/engine/properties.test.ts) | 5 | **No double counting.** Five rules, each checked on 1,000 random workloads |
 | [`src/lib/engine/schema.test.ts`](src/lib/engine/schema.test.ts) | 7 | Rejecting unknown models, out-of-range numbers, extra fields and duplicate ids |
-| [`src/lib/intake/intake.test.ts`](src/lib/intake/intake.test.ts) | 13 | **Validating LLM output:** unknown models, bad numbers, missing values, the wrong shape, broken JSON, cut-off answers and timeouts. No network calls |
+| [`src/lib/intake/intake.test.ts`](src/lib/intake/intake.test.ts) | 16 | **Validating LLM output:** unknown models, bad numbers, missing values, the wrong shape, broken JSON, cut-off answers and timeouts. No network calls |
 | [`src/lib/intake/prompts-doc.test.ts`](src/lib/intake/prompts-doc.test.ts) | 1 | PROMPTS.md contains the prompt the code sends |
 | [`src/lib/pricing/catalog.test.ts`](src/lib/pricing/catalog.test.ts) | 3 | PRICING_SOURCES.md matches the catalog, and every price has a source and a date |
 | [`src/lib/tiers/tiers.test.ts`](src/lib/tiers/tiers.test.ts) | 10 | MODEL_TIERS.md matches the code, and every tier follows from its score |
 | [`src/lib/guards/rateLimit.test.ts`](src/lib/guards/rateLimit.test.ts) | 4 | Rate limits per visitor and for everyone, and that no raw IP is stored |
 | [`src/lib/reports/create.test.ts`](src/lib/reports/create.test.ts) | 4 | Saving a report recalculates it on the server and ignores numbers sent by the browser |
 | [`src/lib/leads/create.test.ts`](src/lib/leads/create.test.ts) | 4 | The lead form: validation, the spend band, the bot trap, and that nothing is stored on an error |
-| [`src/lib/results/present.test.ts`](src/lib/results/present.test.ts) | 17 | The shrinking-bill chart, the before and after pictures, trade-off wording, and receipt lines that add up to the cent |
+| [`src/lib/results/present.test.ts`](src/lib/results/present.test.ts) | 19 | The shrinking-bill chart, the before and after pictures, trade-off wording, and receipt lines that add up to the cent |
 | [`src/lib/results/badge.test.ts`](src/lib/results/badge.test.ts) | 4 | What the savings pass shows |
 | [`src/lib/workload/lines.test.ts`](src/lib/workload/lines.test.ts) | 2 | The example bills: valid, and every step of "How it works" still saves |
 | [`src/lib/workload/workload.test.ts`](src/lib/workload/workload.test.ts) | 16 | Number fields, and saving and restoring the workload in the browser |
@@ -116,6 +116,7 @@ The interface. I checked it with a scripted browser run and by hand on the live 
 - applyBatch > does nothing when no requests can wait
 - applyBatch > does nothing for a provider without a batch API
 - applyBatch > discounts only the deferrable share
+- applyBatch > never batches an agent, whose steps wait for each other, unless the team already does
 - applyCommit > takes Meterline's 20% off whatever spend remains
 
 **`src/lib/engine/index.test.ts`**
@@ -156,6 +157,9 @@ The interface. I checked it with a scripted browser run and by hand on the live 
 - intake output validation > clamps out-of-range numbers and reads 60 as 60%
 - intake output validation > asks the user to check a count that looks like job runs instead of items
 - intake output validation > fills nulls with defaults and marks them, plus anything the model estimated
+- intake output validation > doesn't call a token count our estimate when the visitor typed it
+- intake output validation > reads the numbers in a description, including 6k, 1.5 million and 2 lakh
+- intake output validation > says there is nothing to save when an unpriced model is free or self-hosted
 - intake output validation > rejects an answer with the wrong shape
 - intake output validation > keeps the user's text fenced as data
 - extractWorkload > returns draft lines for a good answer, sending strict JSON schema output
@@ -221,6 +225,8 @@ The interface. I checked it with a scripted browser run and by hand on the live 
 - tradeOff > says when a cheaper model is rated lower and needs a new provider
 - tradeOff > doesn't call a retired model unsuitable just because it has no rating
 - tradeOff > recognises the model already in use
+- keepReason > gives the small saving as the reason to stay, instead of naming a switch
+- keepReason > keeps a good price apart from a low quality rating
 - roundToTotal > makes printed parts add up to the printed total
 - roundToTotal > puts the leftover cent on the largest part and leaves exact parts alone
 - receiptLevers > adds up to the printed totals and leaves out levers that save nothing

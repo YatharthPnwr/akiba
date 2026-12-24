@@ -69,7 +69,8 @@ Put these in `.env.local`. Nothing secret reaches the browser.
 ## Known gaps
 
 - **No email is sent.** The brief asks for an email with a link to the report. Email providers only deliver to strangers from a domain you've verified, and I don't have one, so the link appears on the page after you submit the form. Price alerts are recorded with the lead but not sent, for the same reason.
-- **Customer conversations.** The brief asks for three and none is finished. [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) says what I did and which guesses are still untested.
+- **The three conversations were in writing, not calls.** Only one of the three pays an API bill every month, and none has a bill big enough for Meterline. [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) says what they changed in the product and what they couldn't tell me.
+- **Asked for and not built:** uptime and rate limits next to the price, rupee prices, Meta's models, and a "my data can't leave my machines" choice.
 - **Model ratings come from public benchmarks,** not from running your prompts. Each suggestion says what you'd give up, but test it on your own work before switching.
 
 ## Everything else
