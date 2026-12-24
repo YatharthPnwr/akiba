@@ -1,6 +1,6 @@
 # Tests
 
-139 automated tests in 20 files. 63 cover the cost engine and 13 cover validating LLM output (the brief asks for at least 5 and 2).
+140 automated tests in 20 files. 63 cover the cost engine and 13 cover validating LLM output (the brief asks for at least 5 and 2).
 
 ## Run them
 
@@ -32,7 +32,7 @@ They need no API keys, database or network. The same command runs on every push,
 | [`src/lib/guards/rateLimit.test.ts`](src/lib/guards/rateLimit.test.ts) | 4 | Rate limits per visitor and for everyone, and that no raw IP is stored |
 | [`src/lib/reports/create.test.ts`](src/lib/reports/create.test.ts) | 4 | Saving a report recalculates it on the server and ignores numbers sent by the browser |
 | [`src/lib/leads/create.test.ts`](src/lib/leads/create.test.ts) | 4 | The lead form: validation, the spend band, the bot trap, and that nothing is stored on an error |
-| [`src/lib/results/present.test.ts`](src/lib/results/present.test.ts) | 11 | Chart geometry, trade-off wording, and receipt lines that add up to the cent |
+| [`src/lib/results/present.test.ts`](src/lib/results/present.test.ts) | 12 | Chart geometry, trade-off wording, and receipt lines that add up to the cent |
 | [`src/lib/results/badge.test.ts`](src/lib/results/badge.test.ts) | 3 | What the savings pass shows |
 | [`src/lib/workload/workload.test.ts`](src/lib/workload/workload.test.ts) | 16 | Number fields, and saving and restoring the workload in the browser |
 | [`src/lib/format.test.ts`](src/lib/format.test.ts) | 4 | Dollar formatting |
@@ -221,6 +221,7 @@ The interface. I checked it with a scripted browser run and by hand on the live 
 - tradeOff > recognises the model already in use
 - roundToTotal > makes printed parts add up to the printed total
 - roundToTotal > puts the leftover cent on the largest part and leaves exact parts alone
+- receiptLevers > adds up to the printed totals and leaves out levers that save nothing
 
 **`src/lib/results/badge.test.ts`**
 

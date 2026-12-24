@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { LEVER_ORDER } from "@/lib/engine";
+import { LEVER_ORDER, runEngine } from "@/lib/engine";
 import {
   chartSummary,
   describeSaving,
   divergingBars,
+  receiptLevers,
   roundToTotal,
   savingsShare,
   signedSaving,
@@ -102,5 +103,21 @@ describe("roundToTotal", () => {
     expect(roundToTotal([10.004, 2.004, 1.004], 13.012)).toEqual([10.01, 2, 1]);
     expect(roundToTotal([5, 2.5], 7.5)).toEqual([5, 2.5]);
     expect(roundToTotal([], 0)).toEqual([]);
+  });
+});
+
+describe("receiptLevers", () => {
+  it("adds up to the printed totals and leaves out levers that save nothing", () => {
+    // The live report where the page said $2,803.79 and the share image $2,803.80.
+    const chat = { ...STARTER_WORKLOAD[0], requestsPerMonth: 240_000, inputTokens: 2_100, outputTokens: 250, cachedPrefixShare: 0.7 };
+    const { totals } = runEngine([
+      chat,
+      { ...chat, id: "calls", modelId: "openai/gpt-4o", requestsPerMonth: 150_000, inputTokens: 3_150, outputTokens: 200, taskType: "summarisation", cachedPrefixShare: 0, deferrableShare: 1 },
+    ]);
+    const cents = (n: number) => Math.round(n * 100);
+    const rows = receiptLevers(totals);
+    expect(rows.reduce((sum, r) => sum + cents(r.saving), 0)).toBe(cents(totals.currentMonthly) - cents(totals.optimisedMonthly));
+    expect(rows.map((r) => r.key)).not.toContain("routing");
+    expect(rows.every((r) => r.saving !== 0)).toBe(true);
   });
 });

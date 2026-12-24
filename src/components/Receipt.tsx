@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { LEVER_ORDER, type EngineResult } from "@/lib/engine";
+import type { EngineResult } from "@/lib/engine";
 import type { WorkloadLine } from "@/lib/engine/types";
 import { formatUsd, formatUsdWhole } from "@/lib/format";
 import { getModel } from "@/lib/pricing/catalog";
-import { LEVER_LABELS, roundToTotal } from "@/lib/results/present";
+import { LEVER_LABELS, receiptLevers, roundToTotal } from "@/lib/results/present";
 import { PRICING_VERSION } from "@/lib/versions";
 import { formatCount } from "@/lib/workload/fields";
 
@@ -51,12 +51,7 @@ export function Receipt({ lines, result, title = "Your LLM bill", onHold = false
     [rest.reduce((sum, l) => sum + l.currentMonthly, 0), ...shown.map((l) => l.currentMonthly)],
     totals.currentMonthly,
   );
-  const savings = roundToTotal(
-    LEVER_ORDER.map((k) => totals.byLever[k]),
-    // What the printed totals differ by, so the column adds up to the cent.
-    Math.round(totals.currentMonthly * 100) / 100 - Math.round(totals.optimisedMonthly * 100) / 100,
-  );
-  const levers = LEVER_ORDER.map((key, i) => ({ key, saving: savings[i] })).filter(({ saving }) => saving !== 0);
+  const levers = receiptLevers(totals);
 
   return (
     <div className="relative">

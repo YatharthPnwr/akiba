@@ -102,6 +102,8 @@ export function IntakeBox({ onDraft, onManual }: IntakeBoxProps) {
             }
           }}
           rows={3}
+          // Model names like "GPT-4o" would all be underlined in red.
+          spellCheck={false}
           placeholder="A support bot on GPT-4o, about 3,000 chats a day, with a long system prompt…"
           aria-describedby={`${id}-hint`}
           aria-invalid={over || undefined}

@@ -1,10 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { LEVER_ORDER } from "@/lib/engine";
 import { formatUsd, formatUsdWhole } from "@/lib/format";
 import { getReport } from "@/lib/reports/get";
-import { LEVER_LABELS } from "@/lib/results/present";
+import { LEVER_LABELS, receiptLevers } from "@/lib/results/present";
 
 export const alt = "An Akiba receipt: what this LLM workload costs today and what it could cost";
 export const size = { width: 1200, height: 630 };
@@ -38,7 +37,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const report = await getReport(slug);
   const totals = report?.result.totals;
   const efficient = report?.result.flag === "efficient";
-  const levers = totals ? LEVER_ORDER.filter((k) => Math.abs(totals.byLever[k]) >= 0.5) : [];
+  const levers = totals ? receiptLevers(totals) : [];
 
   const [lead, big, tail] = !totals
     ? ["What should your", "LLM bill", "be?"]
@@ -107,11 +106,11 @@ export default async function Image({ params }: { params: Promise<{ slug: string
             <div style={{ display: "flex", justifyContent: "center", fontFamily: "Dela", fontSize: 34 }}>AKIBA</div>
             <Rule />
             <Row label="Today, a month" value={formatUsd(totals.currentMonthly)} />
-            {levers.map((k) => (
+            {levers.map(({ key, saving }) => (
               <Row
-                key={k}
-                label={k === "commit" ? "Meterline commit" : LEVER_LABELS[k]}
-                value={`${totals.byLever[k] > 0 ? "-" : "+"}${formatUsd(Math.abs(totals.byLever[k]))}`}
+                key={key}
+                label={key === "commit" ? "Meterline commit" : LEVER_LABELS[key]}
+                value={`${saving > 0 ? "-" : "+"}${formatUsd(Math.abs(saving))}`}
               />
             ))}
             <Rule />

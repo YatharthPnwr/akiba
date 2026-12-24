@@ -2,6 +2,7 @@
  * Pure helpers that turn engine output into what the results view shows.
  * Kept out of the components so they can be unit-tested.
  */
+import { LEVER_ORDER, type EngineResult } from "@/lib/engine";
 import { tierFor, type Candidate } from "@/lib/engine/recommend";
 import type { LeverKey, Tier, TierTable, WorkloadLine } from "@/lib/engine/types";
 import { formatUsdWhole } from "@/lib/format";
@@ -86,6 +87,19 @@ export function roundToTotal(parts: readonly number[], total: number): number[] 
     cents[largest] += left;
   }
   return cents.map((c) => c / 100);
+}
+
+/**
+ * The discount rows of the receipt, on the page and on the share image. In
+ * whole cents, adding up to the gap between the two printed totals. Levers
+ * that save nothing are left out.
+ */
+export function receiptLevers(totals: EngineResult["totals"]): { key: LeverKey; saving: number }[] {
+  const savings = roundToTotal(
+    LEVER_ORDER.map((k) => totals.byLever[k]),
+    Math.round(totals.currentMonthly * 100) / 100 - Math.round(totals.optimisedMonthly * 100) / 100,
+  );
+  return LEVER_ORDER.map((key, i) => ({ key, saving: savings[i] })).filter(({ saving }) => saving !== 0);
 }
 
 /** Share of today's bill that is saved, or null when today's bill is zero. */
