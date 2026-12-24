@@ -38,6 +38,8 @@ export const leads = pgTable("leads", {
   email: text("email").notNull(),
   company: text("company"),
   role: text("role"),
+  /** Self-reported total monthly spend, one of SPEND_BAND_VALUES. */
+  spendBand: text("spend_band"),
   wantsCall: boolean("wants_call").notNull(),
   wantsPriceAlerts: boolean("wants_price_alerts").notNull(),
   /** Computed on the server from the saved report, so sales can sort by size. */

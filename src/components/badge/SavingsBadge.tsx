@@ -28,7 +28,7 @@ function FlatCard({ data, className = "" }: { data: BadgeData; className?: strin
     const canvas = ref.current;
     if (!canvas) return;
     let cancelled = false;
-    // Paint after the page font loads, so the card uses Geist, not a fallback.
+    // Paint after the page font loads, so the card never uses a fallback.
     document.fonts.ready.then(() => {
       if (!cancelled) drawFront(canvas, JSON.parse(key) as BadgeData, pageFontFamily());
     });
@@ -95,7 +95,7 @@ export function SavingsBadge({ data, label }: { data: BadgeData; label: string }
       {/* Soft spotlight behind the card. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,rgba(51,140,237,0.18),transparent_60%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(closest-side,rgba(255,217,26,0.22),transparent)]"
       />
       <div
         aria-hidden

@@ -15,7 +15,7 @@ export const TEX_H = 1440;
 
 const INK = "#f4f4f5";
 const INK_MUTED = "rgba(244,244,245,0.58)";
-const ACCENT = "#338ced";
+const ACCENT = "#ffd91a";
 
 function font(weight: number, size: number, family: string) {
   return `${weight} ${size}px ${family}`;
@@ -24,6 +24,12 @@ function font(weight: number, size: number, family: string) {
 /** The page's own font (next/font gives it a generated family name). */
 export function pageFontFamily(): string {
   return getComputedStyle(document.body).fontFamily || "system-ui, sans-serif";
+}
+
+/** The headline font, for the wordmark and the big number. */
+function displayFontFamily(): string {
+  const name = getComputedStyle(document.documentElement).getPropertyValue("--font-dela-gothic").trim();
+  return name || pageFontFamily();
 }
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
@@ -41,8 +47,8 @@ function paintStock(ctx: CanvasRenderingContext2D) {
   ctx.fillRect(0, 0, TEX_W, TEX_H);
 
   const glow = ctx.createRadialGradient(TEX_W * 0.95, TEX_H * 0.05, 0, TEX_W * 0.95, TEX_H * 0.05, TEX_W * 0.9);
-  glow.addColorStop(0, "rgba(51,140,237,0.42)");
-  glow.addColorStop(1, "rgba(51,140,237,0)");
+  glow.addColorStop(0, "rgba(255,217,26,0.30)");
+  glow.addColorStop(1, "rgba(255,217,26,0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, TEX_W, TEX_H);
 
@@ -99,10 +105,10 @@ export function drawFront(canvas: HTMLCanvasElement, data: BadgeData, family: st
   ctx.textBaseline = "alphabetic";
 
   // Header: wordmark left, card type right.
-  ctx.fillStyle = INK;
-  ctx.letterSpacing = "8px";
-  ctx.font = font(700, 52, family);
-  ctx.fillText("AKIBA", pad, 190);
+  ctx.fillStyle = ACCENT;
+  ctx.letterSpacing = "0px";
+  ctx.font = font(400, 56, displayFontFamily());
+  ctx.fillText("Akiba", pad, 190);
   ctx.letterSpacing = "4px";
   ctx.fillStyle = INK_MUTED;
   ctx.font = font(600, 30, family);
@@ -117,17 +123,17 @@ export function drawFront(canvas: HTMLCanvasElement, data: BadgeData, family: st
   ctx.fillStyle = INK_MUTED;
   ctx.font = font(600, 34, family);
   ctx.fillText(data.efficient ? "ALREADY EFFICIENT" : "ANNUAL SAVINGS", pad, 400);
-  ctx.letterSpacing = "-5px";
-  ctx.fillStyle = INK;
-  fitText(ctx, data.headline, pad - 6, 590, inner, 700, 200, family);
+  ctx.letterSpacing = "-4px";
+  ctx.fillStyle = ACCENT;
+  fitText(ctx, data.headline, pad - 6, 584, inner, 400, 188, displayFontFamily());
   ctx.letterSpacing = "0px";
   ctx.fillStyle = INK_MUTED;
   fitText(ctx, data.headlineCaption, pad, 662, inner, 500, 42, family);
 
   // Stats row.
   const stats: [string, string][] = [
-    ["TODAY", data.today],
-    ["OPTIMISED", data.optimised],
+    ["TODAY / MO", data.today.replace("/mo", "")],
+    ["AFTER / MO", data.optimised.replace("/mo", "")],
     ["CUT", data.cut],
   ];
   const colW = inner / 3;
@@ -135,11 +141,11 @@ export function drawFront(canvas: HTMLCanvasElement, data: BadgeData, family: st
     const x = pad + colW * i;
     ctx.letterSpacing = "3px";
     ctx.fillStyle = INK_MUTED;
-    ctx.font = font(600, 30, family);
+    ctx.font = font(600, 28, family);
     ctx.fillText(label, x, 820);
     ctx.letterSpacing = "-1px";
     ctx.fillStyle = INK;
-    fitText(ctx, value, x, 900, colW - 20, 650, 66, family);
+    fitText(ctx, value, x, 900, colW - 24, 650, 66, family);
   });
   ctx.letterSpacing = "0px";
   ctx.fillStyle = "rgba(255,255,255,0.14)";
@@ -152,12 +158,12 @@ export function drawFront(canvas: HTMLCanvasElement, data: BadgeData, family: st
     ctx.font = font(650, 32, family);
     const w = Math.min(inner, ctx.measureText(label).width + 64);
     roundRect(ctx, pad, 1040, w, 80, 40);
-    ctx.fillStyle = "rgba(51,140,237,0.18)";
+    ctx.fillStyle = "rgba(255,217,26,0.12)";
     ctx.fill();
     ctx.strokeStyle = ACCENT;
     ctx.lineWidth = 3;
     ctx.stroke();
-    ctx.fillStyle = "#d6e8fc";
+    ctx.fillStyle = "#fff0a3";
     fitText(ctx, label, pad + 32, 1092, w - 64, 650, 32, family);
   }
 
@@ -183,18 +189,17 @@ export function drawBack(canvas: HTMLCanvasElement, family: string) {
 
   ctx.textAlign = "center";
   ctx.fillStyle = "rgba(255,255,255,0.07)";
-  ctx.font = font(800, 620, family);
+  ctx.font = font(400, 620, displayFontFamily());
   ctx.fillText("A", TEX_W / 2, 940);
 
-  ctx.fillStyle = INK;
-  ctx.letterSpacing = "18px";
-  ctx.font = font(700, 64, family);
-  ctx.fillText("AKIBA", TEX_W / 2 + 9, 760);
+  ctx.fillStyle = ACCENT;
+  ctx.font = font(400, 84, displayFontFamily());
+  ctx.fillText("Akiba", TEX_W / 2, 760);
 
   ctx.letterSpacing = "0px";
   ctx.fillStyle = INK_MUTED;
   ctx.font = font(500, 32, family);
-  ctx.fillText("Find the savings in your LLM bill", TEX_W / 2, 830);
+  ctx.fillText("What should your LLM bill be?", TEX_W / 2, 830);
   ctx.letterSpacing = "3px";
   ctx.font = font(600, 22, family);
   ctx.fillText("ESTIMATE FROM PUBLIC LIST PRICES", TEX_W / 2, 1340);
@@ -202,25 +207,21 @@ export function drawBack(canvas: HTMLCanvasElement, family: string) {
   ctx.letterSpacing = "0px";
 }
 
-/** One repeat of the woven strap: dark band, accent edges, wordmark. */
+/** One repeat of the woven strap: yellow band, dark wordmark. */
 export function drawStrap(canvas: HTMLCanvasElement, family: string) {
   canvas.width = 1024;
   canvas.height = 128;
   const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#0e0f11";
+  ctx.fillStyle = ACCENT;
   ctx.fillRect(0, 0, 1024, 128);
-  ctx.fillStyle = ACCENT;
-  ctx.fillRect(0, 0, 1024, 10);
-  ctx.fillRect(0, 118, 1024, 10);
-  ctx.fillStyle = "#e4e4e7";
-  ctx.letterSpacing = "10px";
-  ctx.font = font(700, 46, family);
+  ctx.fillStyle = "#14171f";
+  ctx.letterSpacing = "0px";
+  ctx.font = font(400, 58, displayFontFamily());
   ctx.textBaseline = "middle";
-  ctx.fillText("AKIBA", 40, 66);
-  ctx.fillStyle = "rgba(228,228,231,0.55)";
-  ctx.font = font(500, 34, family);
+  ctx.fillText("Akiba", 40, 62);
+  ctx.letterSpacing = "6px";
+  ctx.font = font(600, 34, family);
   ctx.fillText("LLM COST PASS", 330, 66);
-  ctx.fillStyle = ACCENT;
   ctx.beginPath();
   ctx.arc(900, 64, 9, 0, Math.PI * 2);
   ctx.fill();

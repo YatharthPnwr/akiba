@@ -34,6 +34,16 @@ describe("createLead", () => {
     expect(insertLead).not.toHaveBeenCalled();
   });
 
+  it("stores the optional spend band and rejects one that isn't on the list", async () => {
+    const { insertReport, insertLead } = deps();
+    const ok = await createLead({ ...contact, spendBand: "10k_50k", lines }, insertReport, insertLead);
+    expect(ok.ok).toBe(true);
+    expect(insertLead.mock.calls[0][0].spendBand).toBe("10k_50k");
+    const bad = await createLead({ ...contact, spendBand: "a million", lines }, insertReport, insertLead);
+    expect(bad.ok).toBe(false);
+    expect(insertLead).toHaveBeenCalledOnce();
+  });
+
   it("pretends to accept a bot that filled the honeypot", async () => {
     const { insertReport, insertLead } = deps();
     const out = await createLead({ ...contact, website: "http://spam", lines }, insertReport, insertLead);

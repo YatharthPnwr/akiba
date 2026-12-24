@@ -1,40 +1,52 @@
 @import "tailwindcss";
 
-/* Neutral palette until brand colours are picked (brand.md is deferred). */
+/*
+ * Akiba's look: a shop receipt on a cool counter, with price-tag yellow used
+ * like a highlighter for the numbers that matter. See brand.md.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --card: #fafafa;
-  --muted: #f4f4f5;
-  --muted-foreground: #52525b; /* zinc-600: 7.7:1 on white */
-  --border: #d4d4d8;
-  --primary: #18181b;
-  --primary-foreground: #fafafa;
-  --ring: #2563eb;
-  --destructive: #b91c1c; /* 6.5:1 on white */
-  --notice: #fefce8;
-  --notice-foreground: #713f12;
-  /* Chart pair (dataviz reference palette, validated for colour blindness). */
-  --saving: #257de0;
-  --cost: #ec4647;
+  --background: #f1f3f4;
+  --foreground: #14171f;
+  --card: #ffffff;
+  --field: #f6f7f8;
+  --muted: #e6eaec;
+  --muted-foreground: #4c5360; /* 7.0:1 on the background */
+  --border: #d3d9dd;
+  --primary: #14171f;
+  --primary-foreground: #ffffff;
+  --ring: #1f6fd6;
+  --destructive: #b3202a; /* 6.6:1 on white */
+  --accent: #ffd91a;
+  --accent-foreground: #14171f; /* 13:1 on the accent */
+  --notice: #fff5bf;
+  --notice-foreground: #574400; /* 8.6:1 on the notice */
+  /* Chart bars: ink for a saving, red for an added cost. Direction and sign say it too. */
+  --saving: #14171f;
+  --cost: #d93a3f;
+  /* The receipt is a printed object, so it keeps its colours in dark mode. */
+  --paper: #fdfdfb;
+  --ink: #20242d;
+  --ink-muted: #5b626e; /* 6.0:1 on the paper */
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --card: #141414;
-    --muted: #1f1f22;
-    --muted-foreground: #a1a1aa; /* zinc-400: 7.8:1 on #0a0a0a */
-    --border: #3f3f46;
-    --primary: #fafafa;
-    --primary-foreground: #18181b;
-    --ring: #60a5fa;
-    --destructive: #f87171;
-    --notice: #292207;
-    --notice-foreground: #fde68a;
-    --saving: #338ced;
-    --cost: #eb6263;
+    --background: #0d0f13;
+    --foreground: #eef0f3;
+    --card: #16191f;
+    --field: #0f1217;
+    --muted: #20242b;
+    --muted-foreground: #a7aebb; /* 8.4:1 on the background */
+    --border: #30363f;
+    --primary: #ffd91a;
+    --primary-foreground: #14171f;
+    --ring: #7fb4ff;
+    --destructive: #ff8a86;
+    --notice: #2c2609;
+    --notice-foreground: #ffe682;
+    --saving: #eef0f3;
+    --cost: #ff6f6b;
+    --paper: #f7f7f3;
   }
 }
 
@@ -42,6 +54,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
+  --color-field: var(--field);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
@@ -49,18 +62,80 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
   --color-notice: var(--notice);
   --color-notice-foreground: var(--notice-foreground);
   --color-saving: var(--saving);
   --color-cost: var(--cost);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-dela-gothic);
+}
+
+html {
+  scroll-padding-top: 1.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Highlighter: always dark ink on yellow, in both themes. */
+@utility highlight {
+  --mark-height: 100%;
+  background-color: transparent;
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-size: 100% var(--mark-height);
+  border-radius: 0.14em;
+  box-decoration-break: clone;
+  color: var(--accent-foreground);
+}
+
+/* The headline font has tall line boxes, so its marker hugs the letters instead. */
+@utility highlight-headline {
+  --mark-height: 74%;
+  background-position: 0 66%;
+  border-radius: 0;
+}
+
+/* Paper with a torn bottom edge. The shadow goes on a parent, or the mask cuts it off. */
+@utility torn-paper {
+  background-color: var(--paper);
+  color: var(--ink);
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+}
+
+@utility perforated {
+  border-top: 1.5px dashed color-mix(in oklab, var(--ink) 28%, transparent);
+}
+
+@utility barcode {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0 2px,
+    transparent 2px 4px,
+    var(--ink) 4px 5px,
+    transparent 5px 9px,
+    var(--ink) 9px 12px,
+    transparent 12px 14px,
+    var(--ink) 14px 15px,
+    transparent 15px 17px,
+    var(--ink) 17px 21px,
+    transparent 21px 24px
+  );
 }
 
 /* Entrance for cards that appear after an action (used with motion-safe:). */
@@ -72,5 +147,27 @@ body {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* The receipt feeds out of the printer in short, uneven pulls. */
+@keyframes print {
+  from {
+    transform: translateY(-101%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* The highlighter is drawn across the word once. */
+@keyframes swipe {
+  from {
+    background-size: 0 var(--mark-height);
+    color: var(--foreground);
+  }
+  to {
+    background-size: 100% var(--mark-height);
+    color: var(--accent-foreground);
   }
 }

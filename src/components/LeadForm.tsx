@@ -3,19 +3,21 @@
 import { useId, useState } from "react";
 import type { EngineResult } from "@/lib/engine";
 import type { WorkloadLine } from "@/lib/engine/types";
+import { SPEND_BANDS } from "@/lib/leads/spendBands";
+import { cardClass, checkboxClass, inputClass, primaryButton } from "./ui";
 
 export const LEAD_ANCHOR = "get-in-touch";
 
 const COPY: Record<EngineResult["flag"], { title: string; body: string; call: boolean; alerts: boolean }> = {
   high: {
-    title: "Get these savings set up",
-    body: "Meterline sets up routing, caching and committed pricing for teams spending this much. Leave your email and they'll reach out about this report.",
+    title: "Get this set up",
+    body: "Meterline sets up routing, caching and committed pricing for teams spending this much. Leave your email and they'll get in touch about this report.",
     call: true,
     alerts: false,
   },
   normal: {
     title: "Keep an eye on this bill",
-    body: "Prices change every few weeks. Leave your email to hear when a change moves your numbers, or to talk to Meterline about the savings.",
+    body: "Prices change every few weeks. Leave your email to hear when a change moves your numbers, or to talk to Meterline.",
     call: false,
     alerts: true,
   },
@@ -32,10 +34,6 @@ type State =
   | { kind: "saving" }
   | { kind: "done"; url: string; email: string; call: boolean }
   | { kind: "error"; message: string };
-
-const inputClass =
-  "h-10 w-full rounded-md border border-border bg-background px-3 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const checkClass = "size-4 accent-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** Optional lead capture after the results. The wording follows the result. */
 export function LeadForm({ lines, flag }: { lines: readonly WorkloadLine[]; flag: EngineResult["flag"] }) {
@@ -60,6 +58,7 @@ export function LeadForm({ lines, flag }: { lines: readonly WorkloadLine[]; flag
           email,
           company: String(data.get("company") ?? "").trim() || undefined,
           role: String(data.get("role") ?? "").trim() || undefined,
+          spendBand: String(data.get("spendBand") ?? "") || undefined,
           wantsCall,
           wantsPriceAlerts: wantsAlerts,
           website: String(data.get("website") ?? "") || undefined,
@@ -73,7 +72,7 @@ export function LeadForm({ lines, flag }: { lines: readonly WorkloadLine[]; flag
       }
       setState({ kind: "done", url: `${window.location.origin}/r/${body.slug}`, email, call: wantsCall });
     } catch {
-      setState({ kind: "error", message: "No connection. Check your internet and try again." });
+      setState({ kind: "error", message: "We couldn't reach the server. Check your connection and try again." });
     }
   }
 
@@ -81,7 +80,7 @@ export function LeadForm({ lines, flag }: { lines: readonly WorkloadLine[]; flag
     <section
       id={LEAD_ANCHOR}
       aria-labelledby={`${id}-title`}
-      className="relative scroll-mt-6 rounded-2xl border border-border bg-card p-5 sm:p-6"
+      className={`${cardClass} relative scroll-mt-6 p-5 sm:p-6`}
     >
       <h3 id={`${id}-title`} className="text-lg font-semibold">
         {state.kind === "done" ? "You're on the list" : copy.title}
@@ -139,6 +138,19 @@ export function LeadForm({ lines, flag }: { lines: readonly WorkloadLine[]; flag
               </label>
               <input id={`${id}-role`} name="role" type="text" maxLength={80} autoComplete="organization-title" className={inputClass} />
             </div>
+            <div className="flex flex-col gap-1.5 sm:col-span-2">
+              <label htmlFor={`${id}-spend`} className="text-sm font-medium">
+                Total LLM spend a month <span className="font-normal text-muted-foreground">(optional)</span>
+              </label>
+              <select id={`${id}-spend`} name="spendBand" defaultValue="" className={inputClass}>
+                <option value="">Prefer not to say</option>
+                {SPEND_BANDS.map((band) => (
+                  <option key={band.value} value={band.value}>
+                    {band.label}
+                  </option>
+                ))}
+              </select>
+            </div>
 
             {/* Honeypot: off-screen and skipped by keyboard and screen readers. */}
             <div aria-hidden className="absolute -left-[9999px] size-px overflow-hidden">
@@ -150,25 +162,25 @@ export function LeadForm({ lines, flag }: { lines: readonly WorkloadLine[]; flag
 
             <fieldset className="flex flex-col gap-1 sm:col-span-2">
               <legend className="sr-only">What would you like?</legend>
-              <label className="flex min-h-10 cursor-pointer items-center gap-3 text-sm">
-                <input type="checkbox" checked={wantsCall} onChange={(e) => setCall(e.target.checked)} className={checkClass} />
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+                <input type="checkbox" checked={wantsCall} onChange={(e) => setCall(e.target.checked)} className={checkboxClass} />
                 Have Meterline contact me about these savings
               </label>
-              <label className="flex min-h-10 cursor-pointer items-center gap-3 text-sm">
-                <input type="checkbox" checked={wantsAlerts} onChange={(e) => setAlerts(e.target.checked)} className={checkClass} />
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+                <input type="checkbox" checked={wantsAlerts} onChange={(e) => setAlerts(e.target.checked)} className={checkboxClass} />
                 Tell me when a price change affects this report
               </label>
             </fieldset>
 
             <div className="flex flex-col gap-2 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs text-muted-foreground">
-                Saves your report and shares your email and workload with Meterline. Nothing else.
+                Sends Meterline your email and this report, nothing else.
               </p>
               <button
                 type="submit"
                 disabled={state.kind === "saving" || (!wantsCall && !wantsAlerts)}
                 aria-busy={state.kind === "saving"}
-                className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:pointer-events-none disabled:opacity-60"
+                className={`${primaryButton} shrink-0`}
               >
                 {state.kind === "saving" ? "Saving…" : "Send"}
               </button>

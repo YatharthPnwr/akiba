@@ -15,6 +15,13 @@
       "when": 1797937130679,
       "tag": "0001_moaning_johnny_storm",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798127383390,
+      "tag": "0002_parallel_tyrannus",
+      "breakpoints": true
     }
   ]
 }

@@ -2,6 +2,8 @@
 
 import { useId, useState } from "react";
 import type { FieldResult } from "@/lib/workload/fields";
+import { inputClass } from "./ui";
+import { EstimateTag } from "./workload/EstimateTag";
 
 interface NumberFieldProps<T> {
   label: string;
@@ -16,6 +18,8 @@ interface NumberFieldProps<T> {
   inputMode: "numeric" | "decimal";
   suffix?: string;
   placeholder?: string;
+  /** We estimated this value; shows a tag until the user edits it. */
+  estimated?: boolean;
 }
 
 /**
@@ -33,6 +37,7 @@ export function NumberField<T>({
   inputMode,
   suffix,
   placeholder,
+  estimated = false,
 }: NumberFieldProps<T>) {
   const id = useId();
   const [text, setText] = useState(() => format(value));
@@ -44,8 +49,8 @@ export function NumberField<T>({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
+      <label htmlFor={id} className="flex items-center gap-2 text-sm font-medium">
+        {label} {estimated && <EstimateTag />}
       </label>
       <div className="relative">
         <input
@@ -68,9 +73,7 @@ export function NumberField<T>({
             setTouched(true);
             if (result.ok) setText(format(result.value));
           }}
-          className={`h-10 w-full rounded-md border bg-background px-3 tabular-nums placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-            suffix ? "pr-8" : ""
-          } ${error ? "border-destructive" : "border-border"}`}
+          className={`${inputClass} tabular-nums ${suffix ? "pr-8" : ""} ${error ? "border-destructive" : ""}`}
         />
         {suffix && (
           <span

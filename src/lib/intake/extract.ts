@@ -83,7 +83,8 @@ export async function extractWorkload(description: string, options: ExtractOptio
     return { ok: false, error: "invalid_output" };
   }
   if (!response.ok) {
-    console.error("intake: provider returned", response.status, await response.text().catch(() => ""));
+    // Status only: the body can quote the visitor's description, and we promise not to keep it.
+    console.error("intake: provider returned", response.status);
     return { ok: false, error: "upstream" };
   }
 
@@ -119,7 +120,7 @@ async function salvage(response: Response, makeId: () => string): Promise<Intake
   try {
     const body = JSON.parse(text) as { error?: { code?: string; failed_generation?: unknown } };
     if (body.error?.code !== "json_validate_failed") {
-      console.error("intake: provider returned 400", text);
+      console.error("intake: provider returned 400", body.error?.code);
       return null;
     }
     generation = JSON.parse(String(body.error.failed_generation));

@@ -59,3 +59,10 @@ export function badgeData(result: EngineResult, lines: readonly WorkloadLine[], 
     issued: issuedFormat.format(issuedOn),
   };
 }
+
+/** What the pass says, for screen readers. */
+export function badgeLabel(data: BadgeData): string {
+  return data.efficient
+    ? `Akiba cost pass: already efficient, ${data.today} today.`
+    : `Akiba cost pass: ${data.headline} saved a year. Today ${data.today}, optimised ${data.optimised}.`;
+}

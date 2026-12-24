@@ -5,7 +5,7 @@ import { createLead } from "@/lib/leads/create";
 const MAX_BODY_BYTES = 64 * 1024;
 
 /**
- * Lead capture: { email, company?, role?, wantsCall, wantsPriceAlerts, lines }.
+ * Lead capture: { email, company?, role?, spendBand?, wantsCall, wantsPriceAlerts, lines }.
  * Saves the report and the lead; returns { slug } so the page can show the
  * report link. No email is sent (see README, "Known gaps").
  */

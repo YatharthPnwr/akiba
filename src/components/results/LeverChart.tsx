@@ -8,9 +8,9 @@ interface LeverChartProps {
 }
 
 /**
- * Monthly saving per lever as bars from a shared zero line: right and blue
- * for a saving, left and red for a step that adds cost. Every bar carries
- * its value, and a table view follows, so colour is never the only cue.
+ * Monthly saving per lever as bars from a shared zero line: to the right for a
+ * saving, to the left and red for a step that adds cost. Every bar carries its
+ * value, and a table view follows, so colour is never the only cue.
  */
 export function LeverChart({ byLever }: LeverChartProps) {
   const values = LEVER_ORDER.map((k) => byLever[k]);
@@ -19,12 +19,14 @@ export function LeverChart({ byLever }: LeverChartProps) {
 
   return (
     <figure className="flex flex-col gap-3">
-      <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-base font-semibold">Where the savings come from</span>
-        <span className="text-xs text-muted-foreground">Per month, each step measured after the one before</span>
+      <figcaption className="flex flex-col gap-0.5">
+        <span className="font-semibold">Where the saving comes from</span>
+        <span className="text-sm text-muted-foreground">
+          Dollars a month, each step measured on what the last one left
+        </span>
       </figcaption>
 
-      <div role="img" aria-label={chartSummary(byLever, LEVER_ORDER)} className="flex flex-col gap-2">
+      <div role="img" aria-label={chartSummary(byLever, LEVER_ORDER)} className="flex flex-col gap-1.5">
         {LEVER_ORDER.map((lever, i) => {
           const v = values[i];
           const bar = bars[i];
@@ -32,21 +34,17 @@ export function LeverChart({ byLever }: LeverChartProps) {
           return (
             <div
               key={lever}
-              className="grid grid-cols-[8.5rem_1fr_4.5rem] items-center gap-3 sm:grid-cols-[11rem_1fr_5rem]"
+              className="group grid grid-cols-[9.5rem_1fr_3.75rem] items-center gap-3 rounded-md sm:grid-cols-[11rem_1fr_4.5rem]"
               title={`${LEVER_LABELS[lever]}: ${formatUsd(v)} a month`}
             >
-              <span className="truncate text-sm text-muted-foreground">{LEVER_LABELS[lever]}</span>
-              <div className="relative h-6">
+              <span className="text-sm text-muted-foreground group-hover:text-foreground">{LEVER_LABELS[lever]}</span>
+              <div className="relative h-7">
                 {/* Zero line: hairline, recessive. */}
-                <div
-                  aria-hidden
-                  className="absolute inset-y-0 w-px bg-border"
-                  style={{ left: `${baselinePct}%` }}
-                />
+                <div aria-hidden className="absolute inset-y-0 w-px bg-foreground/25" style={{ left: `${baselinePct}%` }} />
                 {bar.widthPct > 0 && (
                   <div
                     aria-hidden
-                    className={`absolute top-1 h-4 ${
+                    className={`absolute top-1.5 h-4 ${
                       negative ? "rounded-l bg-cost" : "rounded-r bg-saving"
                     } motion-safe:transition-[left,width] motion-safe:duration-300 motion-safe:ease-out`}
                     style={{ left: `${bar.startPct}%`, width: `${bar.widthPct}%` }}
@@ -60,25 +58,25 @@ export function LeverChart({ byLever }: LeverChartProps) {
       </div>
 
       {hasCost && (
-        <p className="text-xs text-muted-foreground">
-          A red bar is a step that costs more on its own; a later step more than makes up for it.
+        <p className="text-sm text-muted-foreground">
+          A red bar is a step that costs more on its own. A later step more than makes up for it.
         </p>
       )}
 
       <details className="text-sm">
-        <summary className="inline-flex min-h-10 cursor-pointer items-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           Show as a table
         </summary>
-        <table className="mt-2 w-full text-left">
+        <table className="w-full text-left">
           <thead>
             <tr className="border-b border-border text-muted-foreground">
-              <th scope="col" className="py-2 font-medium">Lever</th>
+              <th scope="col" className="py-2 font-medium">Step</th>
               <th scope="col" className="py-2 text-right font-medium">Saving a month</th>
             </tr>
           </thead>
           <tbody>
             {LEVER_ORDER.map((lever) => (
-              <tr key={lever} className="border-b border-border/60">
+              <tr key={lever} className="border-b border-border">
                 <th scope="row" className="py-2 font-normal">{LEVER_LABELS[lever]}</th>
                 <td className="py-2 text-right tabular-nums">{formatUsd(byLever[lever])}</td>
               </tr>
