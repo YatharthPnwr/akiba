@@ -20,8 +20,7 @@
   --accent-foreground: #14171f; /* 13:1 on the accent */
   --notice: #fff5bf;
   --notice-foreground: #574400; /* 8.6:1 on the notice */
-  /* Chart bars: ink for a saving, red for an added cost. Direction and sign say it too. */
-  --saving: #14171f;
+  /* A chart step that adds cost. Its label says so too. */
   --cost: #d93a3f;
   /* The receipt is a printed object, so it keeps its colours in dark mode. */
   --paper: #fdfdfb;
@@ -44,7 +43,6 @@
     --destructive: #ff8a86;
     --notice: #2c2609;
     --notice-foreground: #ffe682;
-    --saving: #eef0f3;
     --cost: #ff6f6b;
     --paper: #f7f7f3;
   }
@@ -66,7 +64,6 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-notice: var(--notice);
   --color-notice-foreground: var(--notice-foreground);
-  --color-saving: var(--saving);
   --color-cost: var(--cost);
   --color-paper: var(--paper);
   --color-ink: var(--ink);
@@ -122,6 +119,20 @@ body {
   border-top: 1.5px dashed color-mix(in oklab, var(--ink) 28%, transparent);
 }
 
+/* A shop price tag: yellow, with a point and a hole on the left. */
+@utility price-tag {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+  padding: 0.5rem 0.75rem 0.55rem 1.65rem;
+  clip-path: polygon(0 50%, 0.85rem 0, 100% 0, 100% 100%, 0.85rem 100%);
+  background-image: radial-gradient(circle at 1rem 50%, var(--accent-foreground) 0 0.16rem, transparent 0.19rem);
+}
+
+/* The part of the bill that goes away: yellow, struck through with diagonal lines. */
+@utility crossed-out {
+  background: repeating-linear-gradient(-45deg, var(--ink) 0 1.5px, transparent 1.5px 7px) var(--accent);
+}
+
 @utility barcode {
   background-image: repeating-linear-gradient(
     90deg,
@@ -157,6 +168,37 @@ body {
   }
   to {
     transform: none;
+  }
+}
+
+/* A red marker crosses out the old model. */
+@keyframes strike {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Requests travelling along an arrow. The dots repeat, so both ends look the same. */
+@keyframes flow {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(50%);
+  }
+}
+
+/*
+ * Follows the scroll position, so nothing loops and nothing plays before it can
+ * be seen. Browsers without scroll timelines show the dots standing still.
+ */
+@utility flow-on-scroll {
+  @supports (animation-timeline: view()) {
+    animation: flow linear both;
+    animation-timeline: view();
   }
 }
 
