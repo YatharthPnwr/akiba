@@ -86,12 +86,14 @@ export function YearChart({ today, after }: { today: number; after: number }) {
           </span>
         ))}
       </div>
-      <div aria-hidden className="flex justify-between text-xs text-muted-foreground tabular-nums">
-        <span>Now</span>
-        <span>3</span>
-        <span>6</span>
-        <span>9</span>
-        <span>12 months</span>
+      <div aria-hidden className="relative h-4 text-xs text-muted-foreground tabular-nums">
+        <span className="absolute left-0">Now</span>
+        {[3, 6, 9].map((m) => (
+          <span key={m} className="absolute -translate-x-1/2" style={{ left: `${x(m)}%` }}>
+            {m}
+          </span>
+        ))}
+        <span className="absolute right-0">12 months</span>
       </div>
     </div>
   );
