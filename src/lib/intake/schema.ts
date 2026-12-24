@@ -146,6 +146,9 @@ export const DEFAULT_TOKENS: Record<WorkloadLine["taskType"], { input: number; o
  */
 const LIKELY_RUNS_PER_MONTH = 31;
 
+/** For people whose model has no bill: a free tier, or their own hardware. */
+const NO_BILL = "If yours is free or runs on your own machines, you pay nothing for it and there is nothing to save.";
+
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
 /** A whole number within bounds, or null if missing or not finite. */
@@ -180,9 +183,9 @@ export function toDraft(raw: unknown, makeId: () => string, description = ""): I
     const knownModel = r.modelId !== null && MODEL_IDS.includes(r.modelId);
     if (!knownModel || r.modelMatch !== "exact") guessed.add("modelId");
     if (!knownModel && r.modelMention) {
-      notes.push(`We don't price "${r.modelMention.slice(0, 40)}" yet, so this line uses a stand-in model. Pick the closest one. If yours is free or runs on your own machines, you pay nothing for it and there is nothing to save.`);
+      notes.push(`We don't price "${r.modelMention.slice(0, 40)}" yet, so this line uses a stand-in model. Pick the closest one. ${NO_BILL}`);
     } else if (!knownModel) {
-      notes.push("We couldn't match a model we price, so this line uses a stand-in. Pick the one you use.");
+      notes.push(`We couldn't match a model we price, so this line uses a stand-in. Pick the one you use. ${NO_BILL}`);
     } else if (knownModel && r.modelMatch === "closest" && r.modelMention) {
       notes.push(`"${r.modelMention.slice(0, 40)}" matched to the closest model we price. Check it's right.`);
     }
