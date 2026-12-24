@@ -47,6 +47,15 @@ export function canCache(line: WorkloadLine, model: ModelPrice): boolean {
 }
 
 /**
+ * Share of requests that could go through a batch API. None for an agent: each
+ * step needs the answer to the one before it, so even a nightly run can't be
+ * sent as one batch. If the team says it already batches, we take its word.
+ */
+export function batchableShare(line: WorkloadLine): number {
+  return line.taskType === "agentic" && !line.alreadyBatching ? 0 : line.deferrableShare;
+}
+
+/**
  * Monthly cost in USD of running `line` on `model`.
  *
  * Per request, the input splits into a repeated prefix (P tokens) and the
@@ -83,7 +92,7 @@ export function monthlyCost(
   const syncRequestCost = cachedInputCost + outputCost;
 
   const batch = options.useBatch ? model.batch : null;
-  const batchShare = batch ? line.deferrableShare : 0;
+  const batchShare = batch ? batchableShare(line) : 0;
   let batchRequestCost = syncRequestCost;
   if (batch) {
     const batchInput = batch.stacksWithCache ? cachedInputCost : plainInputCost;

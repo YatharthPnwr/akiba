@@ -1,5 +1,5 @@
 import { getModel, type ModelPrice } from "@/lib/pricing/catalog";
-import { canCache } from "./cost";
+import { batchableShare, canCache } from "./cost";
 import { lineCost, type PlanState } from "./plan";
 import { chooseDowngrade, tierFor } from "./recommend";
 import type { TaskType, TierTable, WorkloadLine } from "./types";
@@ -158,6 +158,9 @@ export function applyBatch(
 ): LeverOutcome {
   if (state.batching) return unchanged(state, "Already using batch processing.");
   if (line.deferrableShare <= 0) return unchanged(state, "No requests can wait, so batch pricing doesn't apply.");
+  if (batchableShare(line) <= 0) {
+    return unchanged(state, "Each step of an agent waits for the one before it, so its requests can't be sent as a batch.");
+  }
   const models = state.segments.map((s) => getModel(s.modelId));
   if (!models.some((m) => m.batch)) return unchanged(state, "The provider has no batch API.");
 

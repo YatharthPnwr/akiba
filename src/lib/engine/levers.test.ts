@@ -158,6 +158,17 @@ describe("applyBatch", () => {
     expect(out.applied).toBe(true);
     expect(lineCost(l, out.state)).toBeCloseTo(135, 9);
   });
+
+  it("never batches an agent, whose steps wait for each other, unless the team already does", () => {
+    const nightly = line({ taskType: "agentic", deferrableShare: 1 });
+    const out = applyBatch(nightly, initialState(nightly));
+    expect(out.applied).toBe(false);
+    expect(out.reason).toMatch(/waits for the one before it/);
+    // $180 at list price, $90 with the batch discount the team says it gets.
+    const batching = { ...nightly, alreadyBatching: true };
+    expect(lineCost(nightly, initialState(nightly))).toBeCloseTo(180, 9);
+    expect(lineCost(batching, initialState(batching))).toBeCloseTo(90, 9);
+  });
 });
 
 describe("applyCommit", () => {
