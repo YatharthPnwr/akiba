@@ -10,7 +10,7 @@
 | --- | --- |
 | ![The review step, with estimated values highlighted and nothing priced yet](docs/screenshots/review.png) | ![The results: the yearly saving, a bill that shrinks step by step, and today's model crossed out next to its replacement](docs/screenshots/results.png) |
 | **Share the report** | **What the link looks like when posted** |
-| ![A public report page with the plan and no personal details](docs/screenshots/report.png) | ![The link preview image: the saving and the model swap on the left, a receipt on the right](docs/screenshots/share-image.png) |
+| ![A public report: a pass hanging on a lanyard between the crossed-out models and the new ones, with charts below and no personal details](docs/screenshots/report.png) | ![The link preview image: the models that go, the ones that replace them, 96% off, and the pass with the yearly saving](docs/screenshots/share-image.png) |
 
 ![How it works: five drawings, cheaper model, routing, caching, batch and the 20% commit, over one bill that falls from $3,200 to $503](docs/screenshots/how-it-works.png)
 

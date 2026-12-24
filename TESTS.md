@@ -1,6 +1,6 @@
 # Tests
 
-146 automated tests in 21 files. 63 cover the cost engine and 13 cover validating LLM output (the brief asks for at least 5 and 2).
+149 automated tests in 21 files. 63 cover the cost engine and 13 cover validating LLM output (the brief asks for at least 5 and 2).
 
 ## Run them
 
@@ -32,8 +32,8 @@ They need no API keys, database or network. The same command runs on every push,
 | [`src/lib/guards/rateLimit.test.ts`](src/lib/guards/rateLimit.test.ts) | 4 | Rate limits per visitor and for everyone, and that no raw IP is stored |
 | [`src/lib/reports/create.test.ts`](src/lib/reports/create.test.ts) | 4 | Saving a report recalculates it on the server and ignores numbers sent by the browser |
 | [`src/lib/leads/create.test.ts`](src/lib/leads/create.test.ts) | 4 | The lead form: validation, the spend band, the bot trap, and that nothing is stored on an error |
-| [`src/lib/results/present.test.ts`](src/lib/results/present.test.ts) | 15 | The shrinking-bill chart, the before and after pictures, trade-off wording, and receipt lines that add up to the cent |
-| [`src/lib/results/badge.test.ts`](src/lib/results/badge.test.ts) | 3 | What the savings pass shows |
+| [`src/lib/results/present.test.ts`](src/lib/results/present.test.ts) | 17 | The shrinking-bill chart, the before and after pictures, trade-off wording, and receipt lines that add up to the cent |
+| [`src/lib/results/badge.test.ts`](src/lib/results/badge.test.ts) | 4 | What the savings pass shows |
 | [`src/lib/workload/lines.test.ts`](src/lib/workload/lines.test.ts) | 2 | The example bills: valid, and every step of "How it works" still saves |
 | [`src/lib/workload/workload.test.ts`](src/lib/workload/workload.test.ts) | 16 | Number fields, and saving and restoring the workload in the browser |
 | [`src/lib/format.test.ts`](src/lib/format.test.ts) | 5 | Dollar formatting |
@@ -213,6 +213,7 @@ The interface. I checked it with a scripted browser run and by hand on the live 
 
 - waterfall > starts each bar where the last step left the bill
 - waterfall > makes room for a step that adds cost
+- waterfall > walks the bill down in steps, and leaves out the ones that change nothing
 - waterfall > draws nothing for an empty bill
 - saving labels > says whether a step saves or adds cost
 - saving labels > gives no share when today's bill is zero
@@ -224,6 +225,7 @@ The interface. I checked it with a scripted browser run and by hand on the live 
 - roundToTotal > puts the leftover cent on the largest part and leaves exact parts alone
 - receiptLevers > adds up to the printed totals and leaves out levers that save nothing
 - plan pictures > shows one node for a switch and two when easy requests are routed
+- plan pictures > lists each model once, and only crosses out the ones no line uses any more
 - plan pictures > leaves the maker out of a name that sits next to its logo
 - plan pictures > tags each option with the same trade-off the sentence describes
 
@@ -231,6 +233,7 @@ The interface. I checked it with a scripted browser run and by hand on the live 
 
 - badgeData > leads with annual savings and shows the model swap
 - badgeData > shows spend instead of savings for an efficient workload
+- badgeData > never crosses out a model it tells you to keep
 - badgeData > summarises several lines and handles a zero bill
 
 **`src/lib/workload/lines.test.ts`**

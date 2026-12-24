@@ -45,7 +45,7 @@ flowchart TB
 4. **The visitor reviews it.** Estimates are highlighted and nothing is priced until they confirm. If any earlier step fails, they get a specific message and the form, which does everything the description box does.
 5. **The engine prices it in the browser.** For each line it tries four plans (stay, switch model, route easy requests, or switch and route), applies caching, batch pricing and Meterline's 20% to each, and keeps the cheapest. Each saving is measured on what the step before left, so the savings add up exactly to the total.
 6. **Saving sends only the lines.** The server runs the same engine and stores its own result, so nobody can share a report with made-up numbers. The report gets a random 12-character address.
-7. **The shared page is read-only.** It reads from `reports`, which has no email or company column. Those are in `leads`, and no page reads that table.
+7. **The shared page is read-only.** It reads from `reports`, which has no email or company column. Those are in `leads`, and no page reads that table. It opens as a poster with the savings pass and charts, because that is what gets shared; the reasons and every step are behind "See the full plan".
 
 ## The lever order
 
@@ -70,7 +70,7 @@ Tagging a ticket is mostly routine, while a wrong step early in an agent's run s
 - **Next.js on Vercel:** the API key stays on the server, the pages arrive as HTML, share images are built in, and it's one repo to deploy. A separate backend would have added work without solving a problem I had.
 - **A pure engine with no network or database calls:** it runs in both places, answers as you type, and can be tested with 1,000 random workloads per rule in under a second.
 - **Neon Postgres with Drizzle:** reports are JSON, leads are rows, and rate limits need an atomic counter. One database does all three.
-- **Hand-made diagrams, chart and receipt:** they're HTML, CSS and small SVGs, so there's no chart library to download, and they render on the server for shared reports. The 3D badge loads only when you scroll near it.
+- **Hand-made diagrams, chart and receipt:** they're HTML, CSS and small SVGs, so there's no chart library to download, and they render on the server for shared reports. The 3D badge loads only when you are near it and the page has finished loading.
 
 ## Keeping the LLM cheap and fast
 

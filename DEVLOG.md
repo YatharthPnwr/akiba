@@ -119,6 +119,13 @@ The brief rules out questions during the week, so these are the calls made where
 - **The page scrolled sideways on phones.** One-column grids had no `minmax(0, 1fr)`, so a long model name stretched the page to 451px on a 375px screen.
 - **A mistyped report link ended at a bare "404" with no way back.** Shared links are how Akiba spreads, so there's now a proper page that leads to the calculator. It still returns HTTP 200 with a `noindex` tag. Next.js has started streaming the page by the time the lookup fails, so the status can't change. Left as it is.
 
+- **A bill that was already fine got a pass with its model crossed out.** The pass said "Keep it" and drew the swap anyway, one on top of the other. It now shows today's model with a tick, and the shared page leaves out the charts of a saving it just called too small.
+
+### The shared report became a poster
+- **The pass is at the top and the text is behind a button.** A shared link has to make sense to someone scrolling past it. The full plan is still on the page, because the person who makes the change needs it.
+- **Yellow fills the page here and nowhere else.** Everywhere else it marks a saving. On a shared report the saving is the whole message, so ink takes over the marking (`on-yellow` in `globals.css`).
+- **"A year from now" assumes flat usage.** It multiplies the monthly figures and says so under the title.
+
 ### Checks on the live site
 - Lighthouse, mobile, on the finished site: performance 99, accessibility 100, best practices 100, SEO 100. Accessibility was 93 earlier in the evening, because the receipt's list had the wrong markup.
 - Checked by script on the live site: a real description from start to shared report, the lead form, a bill too small to improve, a phone-sized screen, keyboard only, dark mode and reduced motion. No console errors.

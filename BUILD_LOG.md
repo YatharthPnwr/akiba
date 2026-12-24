@@ -123,6 +123,7 @@
 **Shipped today:**
 - Redesigned the whole site as a shop receipt: a landing page that starts with the description box, a results page, the shared report page and its preview image. Works on phones, in dark mode and with a keyboard only.
 - Then replaced most of the explaining text with pictures, because the results were too much to read. Each line now shows today's model crossed out next to its replacement, with the requests flowing or splitting between them. The bill shrinks step by step in a chart, and the five steps on the landing page are drawings over one real calculation.
+- Turned the shared report into a poster for posting on X: the savings pass hangs at the top between the crossed-out models and the new ones, with four charts below it and the written plan behind a button. The link preview image matches it.
 - A review step. What the AI understood is shown first, with its estimates highlighted, and nothing is priced until you confirm it.
 - Added Claude Opus 5.6 and Sonnet 5.6, which came out on 21 December, and checked the other providers' list prices again.
 - Tested the live site from start to finish and fixed what broke: a nightly job over 5,000 calls was read as 30 requests a month, three visitors at once used up the AI's free limit, the receipt was a cent out, and dead report links led nowhere.
