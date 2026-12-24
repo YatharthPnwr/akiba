@@ -7,6 +7,7 @@ import type { DraftLine, GuessableField, IntakeDraft } from "@/lib/intake/schema
 import { getModel } from "@/lib/pricing/catalog";
 import { formatCount, formatPercent } from "@/lib/workload/fields";
 import { QUALITY_OPTIONS, TASK_LABELS } from "@/lib/workload/lines";
+import { ModelTile } from "../model/ModelLogo";
 import { cardClass, primaryButton, quietButton, secondaryButton, sectionHeading } from "../ui";
 import { LineFields } from "./LineFields";
 import { useInvalidFields } from "./useInvalidFields";
@@ -94,8 +95,9 @@ export function ReviewDraft({ draft, replaceOnly, room, onConfirm, onDiscard }: 
         const is = (field: GuessableField) => guessed.includes(field);
         return (
           <article key={line.id} aria-labelledby={`${id}-${line.id}`} className={`${cardClass} p-4 sm:p-5`}>
-            <div className="flex items-center justify-between gap-3">
-              <h3 id={`${id}-${line.id}`} className="min-w-0 truncate font-semibold">
+            <div className="flex items-center gap-3">
+              <ModelTile model={getModel(line.modelId)} size="sm" />
+              <h3 id={`${id}-${line.id}`} className="min-w-0 flex-1 truncate font-semibold">
                 {title}
               </h3>
               <button

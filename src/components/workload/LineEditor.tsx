@@ -6,6 +6,7 @@ import type { WorkloadLine } from "@/lib/engine/types";
 import { formatUsd } from "@/lib/format";
 import { getModel } from "@/lib/pricing/catalog";
 import { formatCount } from "@/lib/workload/fields";
+import { ModelTile } from "../model/ModelLogo";
 import { cardClass, quietButton } from "../ui";
 import { LineFields } from "./LineFields";
 
@@ -47,8 +48,9 @@ export function LineEditor({
           onClick={onToggle}
           aria-expanded={open}
           aria-controls={`${id}-fields`}
-          className="flex w-full items-center gap-4 rounded-2xl px-4 py-3.5 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-5"
+          className="flex w-full items-center gap-3.5 rounded-2xl px-4 py-3.5 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-5"
         >
+          <ModelTile model={model} size="sm" />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate font-semibold">{title}</span>
             <span className="truncate text-sm font-normal text-muted-foreground">

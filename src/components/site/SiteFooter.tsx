@@ -7,12 +7,12 @@ const linkClass = `inline-flex min-h-11 items-center rounded-md text-sm text-mut
 export function SiteFooter() {
   return (
     <footer className="mt-24 border-t border-border">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-start md:justify-between">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex max-w-md flex-col items-start gap-2">
           <Wordmark />
           <p className="text-sm text-muted-foreground">
             A free tool by Meterline. Meterline is a fictional company and Akiba is a take-home
-            project, so nobody will try to sell you anything.
+            project, so nobody will try to sell you anything. Logos belong to their owners.
           </p>
         </div>
         <ul className="flex flex-col sm:flex-row sm:gap-6">
