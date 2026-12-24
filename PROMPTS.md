@@ -38,7 +38,7 @@ Every failure (switched off, empty, too long, rate limited, daily cap reached, t
 
 ## What failed, and what changed
 
-All tests ran against the live site: v1 to v3 on 2026-12-22, v4 and v5 on 2026-12-24.
+All tests ran against the live site: v1 to v3 on 2026-12-22, v4 to v7 on 2026-12-24.
 
 ### v1: the strict schema rejected a correct answer
 
@@ -97,6 +97,19 @@ Changes in v4:
 | The injection from v2, test 6 | Not tested | Ignored, and reported in `unparsed` |
 
 The model list now also gives each model's size, so "Pro" or "Mini" can be matched when a provider has renamed its models.
+
+### v6 and v7: what two users caught
+
+Two people described their own projects on 24 December and reported what came back wrong ([USER_INTERVIEWS.md](USER_INTERVIEWS.md), question 9). I don't have their exact text, so I wrote descriptions like theirs and ran them on the live site.
+
+| Description (short) | What they saw in v5 | v6 | v7 |
+|---|---|---|---|
+| Gym chatbot on a free model we don't price, sending the whole conversation each time | Code generation, 0% repeated input | Chat, 50% repeated input | The same, and the note says a free model has nothing to save |
+| Nightly browser agent with 6,000 input and 250 output tokens and a long system prompt | 0% repeated input, both token counts marked as our estimates | 33% repeated input, neither count marked, but filed as **code** | Agentic, with the rest the same |
+| The brief's example | Not reported | Right | Right |
+
+- **Prompt:** a long system prompt or resent chat history is now a clue the model must turn into a number. A task type follows what the calls do, not how the product was built, and anything called an agent is agentic.
+- **Code, because the prompt wasn't enough:** v7 also says an agent's calls can't wait, and the model still answered that 100% of them can. So the engine refuses a batch saving for agents whatever the model says. Token counts are compared with the numbers in the visitor's own text, so the model can't claim them as its estimates.
 
 **If the main model is busy.** Groq's free plan limits tokens per minute for each model, and three descriptions in the same second were enough to hit it. The third visitor got an error. `gpt-oss-20b` has a limit of its own, so it now answers when the main model can't. It guesses token counts less well, but those are marked for checking either way.
 

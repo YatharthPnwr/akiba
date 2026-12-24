@@ -128,6 +128,7 @@
 - Added Claude Opus 5.6 and Sonnet 5.6, which came out on 21 December, and checked the other providers' list prices again.
 - Tested the live site from start to finish and fixed what broke: a nightly job over 5,000 calls was read as 30 requests a month, three visitors at once used up the AI's free limit, the receipt was a cent out, and dead report links led nowhere.
 - Three people answered my interview questions in writing, and two of them tried Akiba on their own projects. Fixed what they caught the same evening: a bill that was already fine still crossed out the model, an AI agent was offered a batch discount it can't use, token counts they had typed were marked as our estimates, and a free model was given a bill. Also rewrote the parts of the intake prompt that missed their repeated input.
+- Built the email with the report link, using Resend. It's tested but switched off, because Resend only delivers to strangers from a verified domain and I don't have one.
 - Lighthouse on mobile for the live site: performance 99, accessibility 100, best practices 100.
 - Wrote the README, architecture, tests, go-to-market, unit economics, metrics and retro documents, and recorded the demo.
 - Claude Code did most of today's building and drafting on my instructions. RETRO.md, question 4, has the details.
