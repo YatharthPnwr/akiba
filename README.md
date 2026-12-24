@@ -2,7 +2,7 @@
 
 **What should your LLM bill be?** Akiba is a free tool for founders and engineers who pay for LLM APIs. Describe what you run in plain English, and it shows what you spend today, which cheaper models would still do the job, and what caching, batch pricing, routing and a volume discount would save. Every report gets its own link, so you can send it to whoever pays the bill.
 
-**Try it: [akiba-livid.vercel.app](https://akiba-livid.vercel.app)** · **[Watch the 1-minute demo](https://akiba-livid.vercel.app/demo.mp4)** ([file in this repo](public/demo.mp4))
+**Try it: [akiba-livid.vercel.app](https://akiba-livid.vercel.app)** · **[Watch the 80-second demo](https://akiba-livid.vercel.app/demo.mp4)** ([file in this repo](public/demo.mp4))
 
 [![Akiba's home page: a box to describe your usage, next to a receipt where the old model is crossed out and a cheaper one takes its place](docs/screenshots/landing.png)](https://akiba-livid.vercel.app)
 
@@ -11,6 +11,8 @@
 | ![The review step, with estimated values highlighted and nothing priced yet](docs/screenshots/review.png) | ![The results: the yearly saving, a bill that shrinks step by step, and today's model crossed out next to its replacement](docs/screenshots/results.png) |
 | **Share the report** | **What the link looks like when posted** |
 | ![A public report: a pass hanging on a lanyard between the crossed-out models and the new ones, with charts below and no personal details](docs/screenshots/report.png) | ![The link preview image: the models that go, the ones that replace them, 96% off, and the pass with the yearly saving](docs/screenshots/share-image.png) |
+
+![The charts on a shared report: the bill step by step, a hundred squares for every $100, the saving over a year, and the same job on other models](docs/screenshots/report-charts.png)
 
 ![How it works: five drawings, cheaper model, routing, caching, batch and the 20% commit, over one bill that falls from $3,200 to $503](docs/screenshots/how-it-works.png)
 
