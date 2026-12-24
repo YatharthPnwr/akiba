@@ -109,19 +109,20 @@
 ## Day 6 — 2026-12-23
 **Hours worked:** 0
 
-**Shipped today:** Nothing. I didn't work on the project today, so the polish and the remaining docs move to the last day.
+**Shipped today:** Nothing. The app itself was mostly done, and I was waiting for interview answers from the CEO I'd sent questions to on 20 December. The polish and the remaining docs move to the last day.
 
 **Learned:** Nothing new.
 
-**Stuck on:** Nothing.
+**Stuck on:** Those interview answers. They haven't come yet.
 
 **Tomorrow:** Landing page polish, all remaining docs, a full check of the live site, then submit.
 
 ## Day 7 — 2026-12-24
-**Hours worked:** 1.5
+**Hours worked:** 2.5
 
 **Shipped today:**
 - Redesigned the whole site as a shop receipt: a landing page that starts with the description box, a results page, the shared report page and its preview image. Works on phones, in dark mode and with a keyboard only.
+- Then replaced most of the explaining text with pictures, because the results were too much to read. Each line now shows today's model crossed out next to its replacement, with the requests flowing or splitting between them. The bill shrinks step by step in a chart, and the five steps on the landing page are drawings over one real calculation.
 - A review step. What the AI understood is shown first, with its estimates highlighted, and nothing is priced until you confirm it.
 - Added Claude Opus 5.6 and Sonnet 5.6, which came out on 21 December, and checked the other providers' list prices again.
 - Tested the live site from start to finish and fixed what broke: a nightly job over 5,000 calls was read as 30 requests a month, three visitors at once used up the AI's free limit, the receipt was a cent out, and dead report links led nowhere.

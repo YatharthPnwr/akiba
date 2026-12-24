@@ -10,6 +10,7 @@ Raw notes for the conversations summarised in [CUSTOMER_CONVERSATIONS.md](CUSTOM
 | --- | --- |
 | 2026-12-18 | Asked two people who pay for LLM APIs for a conversation |
 | 2026-12-20 | Sent questions by text to the first of them, who runs a company |
+| 2026-12-23 | Still waiting for those answers |
 
 ## The questions
 

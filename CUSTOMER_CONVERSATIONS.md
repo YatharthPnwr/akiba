@@ -6,6 +6,7 @@
 
 - **18 December:** asked two people who pay for LLM APIs for a conversation.
 - **20 December:** sent questions by text to the first of them, who runs a company.
+- **23 December:** still waiting for those answers.
 
 Two requests were never going to be enough for three conversations. I should have asked ten people on the first day and offered calls instead of texts. The questions and the outreach log are in [USER_INTERVIEWS.md](USER_INTERVIEWS.md).
 
