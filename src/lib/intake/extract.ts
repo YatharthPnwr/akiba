@@ -87,7 +87,7 @@ export async function extractWorkload(description: string, options: ExtractOptio
     // Groq checks strict output after generating it and rejects the whole answer
     // over one stray value. Our own schema is more forgiving (it drops unknown
     // "estimated" entries, clamps numbers), so give the rejected answer that chance.
-    const salvaged = await salvage(response, makeId);
+    const salvaged = await salvage(response, makeId, description);
     if (salvaged) return salvaged;
     return { ok: false, error: "invalid_output" };
   }
@@ -116,14 +116,14 @@ export async function extractWorkload(description: string, options: ExtractOptio
     return { ok: false, error: "invalid_output" };
   }
 
-  const draft = toDraft(raw, makeId);
+  const draft = toDraft(raw, makeId, description);
   if (!draft) return { ok: false, error: "invalid_output" };
   if (draft.lines.length === 0) return { ok: false, error: "no_workload" };
   return { ok: true, draft };
 }
 
 /** Run a json_validate_failed answer through our own validation; null if it isn't one or doesn't pass. */
-async function salvage(response: Response, makeId: () => string): Promise<IntakeResult | null> {
+async function salvage(response: Response, makeId: () => string, description: string): Promise<IntakeResult | null> {
   const text = await response.text().catch(() => "");
   let generation: unknown;
   try {
@@ -136,7 +136,7 @@ async function salvage(response: Response, makeId: () => string): Promise<Intake
   } catch {
     return null;
   }
-  const draft = toDraft(generation, makeId);
+  const draft = toDraft(generation, makeId, description);
   if (!draft) return null;
   if (draft.lines.length === 0) return { ok: false, error: "no_workload" };
   return { ok: true, draft };

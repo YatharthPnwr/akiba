@@ -4,7 +4,7 @@ import { CATALOG, PROVIDER_NAMES } from "@/lib/pricing/catalog";
 export const MAX_DESCRIPTION_CHARS = 2_000;
 
 /** Bump when the prompt changes; PROMPTS.md records each version and why. */
-export const PROMPT_VERSION = "intake-v5";
+export const PROMPT_VERSION = "intake-v6";
 
 const MODEL_LIST = CATALOG.map(
   (m) => `- ${m.id}: ${PROVIDER_NAMES[m.provider]} ${m.name}, ${m.size}${m.legacy ? " (older)" : ""}`,
@@ -33,10 +33,10 @@ For each line:
   - modelMention: the model name as the text wrote it, or null if none.
 - requestsPerMonth: LLM calls per month, counting one call for every item handled, not one per run of a job. "A nightly job that tags 200k tickets" is 200000 x 30 = 6000000, never 30. Only a job that writes one single report per run is one call per run. Convert: per day x 30, per week x 4.3, per hour x 720 if it runs around the clock, but per hour x 176 if only during working hours (8 hours x 22 days). "2k users sending 5 messages a day" is 2000 x 5 x 30 = 300000. Null if there's no clue at all.
 - inputTokens / outputTokens: average tokens per call. Convert words x 1.3, one page = about 500 tokens. Input includes the system prompt, retrieved context and, for chat, the earlier messages resent with each call. A "long system prompt" is about 2,000 tokens on its own. Even a "short" prompt carries instructions, so never go below 150 input tokens. Null if there's no clue.
-- taskType: chat (conversation, support), extraction (classification, tagging, parsing into fields), summarisation, code, rag (answers grounded in the company's documents), agentic (multi-step tool use).
+- taskType: chat (conversation, support), extraction (classification, tagging, parsing into fields), summarisation, code, rag (answers grounded in the company's documents), agentic (multi-step tool use). Judge by what the calls do for their user, not by how the product was built: a chatbot that recommends plans is chat, even if the text talks about coding it. Use code only when the calls write or review source code.
 - quality: "frontier" if they say answers must be the best or errors are costly; "cheapest" if they say cheap or good-enough-is-fine is the priority; "good_enough" if they say quality matters but isn't critical. Null if there's no clue.
-- cachedPrefixShare: share (0 to 1) of each call's input that is identical every time, like a long system prompt or fixed examples. Null if no clue.
-- deferrableShare: share (0 to 1) of calls that can wait hours, e.g. nightly jobs, backfills, reports = 1. Live chat = 0. Null if no clue.
+- cachedPrefixShare: share (0 to 1) of each call's input that was already sent before: a long system prompt, fixed examples, or earlier chat messages resent with each call. If the text mentions any of these, never answer 0 or null: estimate it and list it in estimated. A long system prompt in a 6,000-token call is 2000 / 6000 = 0.33. Resent chat history is about 0.5. Null only if there is no such clue.
+- deferrableShare: share (0 to 1) of calls that can wait hours, e.g. nightly jobs, backfills, reports = 1. Live chat = 0. Agentic = 0 even if it runs at night, because each step waits for the one before it. Null if no clue.
 - easyShare: share (0 to 1) of calls simple enough for a small model, e.g. "most tickets are password resets" = 0.7. Null if no clue.
 - alreadyCaching / alreadyBatching: true only if the text says they already use prompt caching / a batch API.
 - estimated: list every field you filled from a vague clue rather than a stated number (e.g. "long prompts" -> inputTokens 3000). Don't list fields you set to null.

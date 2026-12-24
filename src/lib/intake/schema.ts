@@ -3,6 +3,7 @@ import { LIMITS, parseWorkload } from "@/lib/engine/schema";
 import { TASK_TYPES, type WorkloadLine } from "@/lib/engine/types";
 import { CATALOG } from "@/lib/pricing/catalog";
 import { newLine } from "@/lib/workload/lines";
+import { statedNumbers } from "./stated";
 
 /**
  * What the intake model must return, and how its answer becomes workload lines.
@@ -162,10 +163,12 @@ function share(n: number | null): number | null {
 /**
  * Turn the model's raw answer into draft lines that pass the workload schema.
  * Returns null when the answer has the wrong shape or nothing usable in it.
+ * `description` is the visitor's own text, used only to see which token counts they typed.
  */
-export function toDraft(raw: unknown, makeId: () => string): IntakeDraft | null {
+export function toDraft(raw: unknown, makeId: () => string, description = ""): IntakeDraft | null {
   const parsed = rawIntakeSchema.safeParse(raw);
   if (!parsed.success) return null;
+  const stated = statedNumbers(description);
 
   const lines: DraftLine[] = parsed.data.lines.slice(0, LIMITS.linesPerWorkload).map((r) => {
     const base = newLine(makeId());
@@ -177,7 +180,7 @@ export function toDraft(raw: unknown, makeId: () => string): IntakeDraft | null 
     const knownModel = r.modelId !== null && MODEL_IDS.includes(r.modelId);
     if (!knownModel || r.modelMatch !== "exact") guessed.add("modelId");
     if (!knownModel && r.modelMention) {
-      notes.push(`We don't price "${r.modelMention.slice(0, 40)}" yet, so this line uses a stand-in model. Pick the closest one.`);
+      notes.push(`We don't price "${r.modelMention.slice(0, 40)}" yet, so this line uses a stand-in model. Pick the closest one. If yours is free or runs on your own machines, you pay nothing for it and there is nothing to save.`);
     } else if (!knownModel) {
       notes.push("We couldn't match a model we price, so this line uses a stand-in. Pick the one you use.");
     } else if (knownModel && r.modelMatch === "closest" && r.modelMention) {
@@ -223,6 +226,10 @@ export function toDraft(raw: unknown, makeId: () => string): IntakeDraft | null 
     const easy = share(r.easyShare);
     if (easy !== null) line.easyShare = easy;
     else guessed.delete("easyShare");
+    // The model sometimes lists a number the visitor typed as its own estimate.
+    for (const field of ["inputTokens", "outputTokens"] as const) {
+      if (r[field] !== null && stated.has(line[field])) guessed.delete(field);
+    }
 
     return { line, guessed: GUESSABLE_FIELDS.filter((f) => guessed.has(f)), ...(notes.length > 0 ? { note: notes.join(" ") } : {}) };
   });

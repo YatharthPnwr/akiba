@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { BACKUP_INTAKE_MODEL, DEFAULT_INTAKE_MODEL, extractWorkload } from "./extract";
 import { userMessage } from "./prompt";
 import { toDraft } from "./schema";
+import { statedNumbers } from "./stated";
 
 /** A model answer with one fully stated line; tests override fields. */
 function rawLine(overrides: Record<string, unknown> = {}) {
@@ -90,6 +91,25 @@ describe("intake output validation", () => {
     const [d] = draft!.lines;
     expect(d.line.inputTokens).toBe(1_500); // the chat default
     expect(d.guessed).toEqual(["inputTokens", "quality", "cachedPrefixShare"]);
+  });
+
+  it("doesn't call a token count our estimate when the visitor typed it", () => {
+    // Reported in an interview on 24 Dec: both numbers were typed, both came back marked "our estimate".
+    const answer = { lines: [rawLine({ inputTokens: 6_000, outputTokens: 300, estimated: ["inputTokens", "outputTokens"] })], unparsed: null };
+    const typed = toDraft(answer, makeId, "Browser agent, 6,000 input tokens a step and short answers.");
+    expect(typed!.lines[0].guessed).toEqual(["outputTokens"]);
+    expect(toDraft(answer, makeId)!.lines[0].guessed).toEqual(["inputTokens", "outputTokens"]);
+  });
+
+  it("reads the numbers in a description, including 6k, 1.5 million and 2 lakh", () => {
+    expect([...statedNumbers("6k in, 1,50,000 a day, 1.5 million tokens, 2 lakh users, 250.")]).toEqual([6_000, 150_000, 1_500_000, 200_000, 250]);
+    // Not the 4 in GPT-4o or the 5 in 5mb.
+    expect(statedNumbers("GPT-4o on 5mb files").size).toBe(0);
+  });
+
+  it("says there is nothing to save when an unpriced model is free or self-hosted", () => {
+    const draft = toDraft({ lines: [rawLine({ modelId: null, modelMatch: "none", modelMention: "Llama 3.1 on Ollama" })], unparsed: null }, makeId);
+    expect(draft!.lines[0].note).toMatch(/Llama 3\.1 on Ollama.*nothing to save/);
   });
 
   it("rejects an answer with the wrong shape", () => {
