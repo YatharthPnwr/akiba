@@ -2,7 +2,10 @@
  * Paints the badge faces and the lanyard strap onto 2D canvases, which the
  * 3D scene uses as textures. Browser only.
  */
+import { getModel } from "@/lib/pricing/catalog";
 import type { BadgeData } from "@/lib/results/badge";
+import { LOGOS } from "../model/logos";
+import { brandOf } from "../model/ModelLogo";
 
 /** Card size in world units (an ID-1 card in portrait is about 54 x 86 mm). */
 export const CARD_W = 1.6;
@@ -94,6 +97,54 @@ function fitText(
   ctx.fillText(text, x, y);
 }
 
+/** A model's logo on a white tile, like ModelTile on the page. */
+function drawTile(ctx: CanvasRenderingContext2D, modelId: string, x: number, y: number, size: number, state: "out" | "in" | "keep") {
+  const pad = size * 0.2;
+  ctx.save();
+  ctx.translate(x, y);
+  roundRect(ctx, 0, 0, size, size, size * 0.22);
+  ctx.fillStyle = "#fff";
+  ctx.fill();
+  if (state !== "out") {
+    ctx.strokeStyle = ACCENT;
+    ctx.lineWidth = size * 0.055;
+    ctx.stroke();
+  }
+  ctx.save();
+  ctx.translate(pad, pad);
+  ctx.scale((size - 2 * pad) / 24, (size - 2 * pad) / 24);
+  if (state === "out") ctx.globalAlpha = 0.4;
+  for (const { d, fill } of LOGOS[brandOf(getModel(modelId))].paths) {
+    ctx.fillStyle = state === "out" ? "#5b626e" : fill;
+    ctx.fill(new Path2D(d), "evenodd");
+  }
+  ctx.restore();
+  if (state === "out") {
+    ctx.beginPath();
+    ctx.moveTo(size * 0.06, size * 0.94);
+    ctx.quadraticCurveTo(size * 0.46, size * 0.58, size * 0.94, size * 0.06);
+    ctx.strokeStyle = "#e0454a";
+    ctx.lineWidth = size * 0.1;
+    ctx.lineCap = "round";
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawArrow(ctx: CanvasRenderingContext2D, x: number, y: number, length: number) {
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + length, y);
+  ctx.moveTo(x + length - 26, y - 26);
+  ctx.lineTo(x + length, y);
+  ctx.lineTo(x + length - 26, y + 26);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 9;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.stroke();
+}
+
 export function drawFront(canvas: HTMLCanvasElement, data: BadgeData, family: string) {
   canvas.width = TEX_W;
   canvas.height = TEX_H;
@@ -104,80 +155,80 @@ export function drawFront(canvas: HTMLCanvasElement, data: BadgeData, family: st
   paintSlot(ctx);
   ctx.textBaseline = "alphabetic";
 
-  // Header: wordmark left, card type right.
   ctx.fillStyle = ACCENT;
   ctx.letterSpacing = "0px";
   ctx.font = font(400, 56, displayFontFamily());
   ctx.fillText("Akiba", pad, 190);
-  ctx.letterSpacing = "4px";
-  ctx.fillStyle = INK_MUTED;
-  ctx.font = font(600, 30, family);
-  ctx.textAlign = "right";
-  ctx.fillText("LLM COST PASS", TEX_W - pad, 186);
-  ctx.textAlign = "left";
   ctx.fillStyle = "rgba(255,255,255,0.14)";
   ctx.fillRect(pad, 236, inner, 2);
 
-  // Headline.
-  ctx.letterSpacing = "4px";
-  ctx.fillStyle = INK_MUTED;
-  ctx.font = font(600, 34, family);
-  ctx.fillText(data.efficient ? "ALREADY EFFICIENT" : "ANNUAL SAVINGS", pad, 400);
+  // The number people look for first.
   ctx.letterSpacing = "-4px";
   ctx.fillStyle = ACCENT;
-  fitText(ctx, data.headline, pad - 6, 584, inner, 400, 188, displayFontFamily());
+  fitText(ctx, data.headline, pad - 6, 436, inner, 400, 196, displayFontFamily());
   ctx.letterSpacing = "0px";
   ctx.fillStyle = INK_MUTED;
-  fitText(ctx, data.headlineCaption, pad, 662, inner, 500, 42, family);
+  fitText(ctx, data.headlineCaption, pad, 512, inner, 500, 42, family);
 
-  // Stats row.
-  const stats: [string, string][] = [
-    ["TODAY / MO", data.today.replace("/mo", "")],
-    ["AFTER / MO", data.optimised.replace("/mo", "")],
-    ["CUT", data.cut],
-  ];
-  const colW = inner / 3;
-  stats.forEach(([label, value], i) => {
-    const x = pad + colW * i;
-    ctx.letterSpacing = "3px";
-    ctx.fillStyle = INK_MUTED;
-    ctx.font = font(600, 28, family);
-    ctx.fillText(label, x, 820);
-    ctx.letterSpacing = "-1px";
-    ctx.fillStyle = INK;
-    fitText(ctx, value, x, 900, colW - 24, 650, 66, family);
-  });
-  ctx.letterSpacing = "0px";
-  ctx.fillStyle = "rgba(255,255,255,0.14)";
-  ctx.fillRect(pad, 980, inner, 2);
-
-  // Top lever chip.
-  if (data.topLever) {
-    const label = `TOP LEVER · ${data.topLever.toUpperCase()}`;
-    ctx.letterSpacing = "3px";
-    ctx.font = font(650, 32, family);
-    const w = Math.min(inner, ctx.measureText(label).width + 64);
-    roundRect(ctx, pad, 1040, w, 80, 40);
-    ctx.fillStyle = "rgba(255,217,26,0.12)";
-    ctx.fill();
-    ctx.strokeStyle = ACCENT;
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    ctx.fillStyle = "#fff0a3";
-    fitText(ctx, label, pad + 32, 1092, w - 64, 650, 32, family);
+  // The swap: today's model crossed out, and what takes over.
+  const { from, to } = data.swap;
+  const stays = to.includes(from);
+  const top = 610;
+  const size = 250;
+  const right = TEX_W - pad;
+  if (stays && to.length === 1) {
+    drawTile(ctx, from, pad, top, size, "keep");
+  } else {
+    drawTile(ctx, from, pad, top, size, stays ? "keep" : "out");
+    // Two models share the space of one when easy requests are routed.
+    const each = to.length === 1 ? size : 190;
+    const gap = 28;
+    const width = each * to.length + gap * (to.length - 1);
+    to.forEach((id, i) => drawTile(ctx, id, right - width + i * (each + gap), top + (size - each) / 2, each, "in"));
+    const start = pad + size + 40;
+    drawArrow(ctx, start, top + size / 2, right - width - 40 - start);
   }
 
-  ctx.letterSpacing = "0px";
-  ctx.fillStyle = INK_MUTED;
-  fitText(ctx, data.workload, pad, 1236, inner, 500, 40, family);
+  // Before and after, and how much of the bill is left.
+  const before = data.today.replace("/mo", "");
+  const after = data.optimised.replace("/mo", "");
+  if (data.efficient) {
+    ctx.fillStyle = INK;
+    fitText(ctx, "Keep it", pad + size + 56, top + size / 2 + 26, inner - size - 56, 400, 84, displayFontFamily());
+  } else {
+    ctx.font = font(600, 68, family);
+    ctx.fillStyle = INK_MUTED;
+    ctx.fillText(before, pad, 992);
+    ctx.fillRect(pad - 6, 966, ctx.measureText(before).width + 12, 6);
+    ctx.textAlign = "right";
+    ctx.fillStyle = INK;
+    ctx.fillText(after, right, 992);
+    ctx.textAlign = "left";
+  }
 
-  ctx.letterSpacing = "3px";
-  ctx.font = font(600, 28, family);
-  ctx.fillText(`ISSUED ${data.issued.toUpperCase()}`, pad, 1350);
+  const barY = 1050;
+  roundRect(ctx, pad, barY, inner, 84, 20);
+  ctx.fillStyle = data.efficient ? INK : ACCENT;
+  ctx.fill();
+  if (!data.efficient) {
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = INK;
+    ctx.fillRect(pad, barY, Math.max(8, inner * data.left), 84);
+    ctx.restore();
+    ctx.fillStyle = "#14171f";
+    ctx.font = font(700, 46, family);
+    ctx.textAlign = "right";
+    ctx.fillText(`${data.cut} off`, right - 28, barY + 58);
+    ctx.textAlign = "left";
+  }
+
+  ctx.fillStyle = INK_MUTED;
+  fitText(ctx, data.workload, pad, 1330, inner - 270, 500, 40, family);
+  ctx.font = font(500, 36, family);
   ctx.textAlign = "right";
-  ctx.fillText("LIST PRICES", TEX_W - pad, 1350);
+  ctx.fillText(data.issued, right, 1330);
   ctx.textAlign = "left";
-  ctx.letterSpacing = "0px";
 }
 
 export function drawBack(canvas: HTMLCanvasElement, family: string) {

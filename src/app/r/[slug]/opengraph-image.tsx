@@ -3,7 +3,10 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { formatUsd, formatUsdWhole } from "@/lib/format";
 import { getReport } from "@/lib/reports/get";
-import { LEVER_LABELS, receiptLevers } from "@/lib/results/present";
+import { LEVER_LABELS, mainSwap, receiptLevers } from "@/lib/results/present";
+import { getModel } from "@/lib/pricing/catalog";
+import { brandOf } from "@/components/model/ModelLogo";
+import { LOGOS } from "@/components/model/logos";
 
 export const alt = "An Akiba receipt: what this LLM workload costs today and what it could cost";
 export const size = { width: 1200, height: 630 };
@@ -25,6 +28,22 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
+/** A model's logo on a tile, crossed out when it goes. Drawn as one SVG, which the image renderer supports. */
+function Tile({ modelId, state }: { modelId: string; state: "out" | "in" }) {
+  const out = state === "out";
+  return (
+    <svg width="104" height="104" viewBox="0 0 104 104">
+      <rect x="4" y="4" width="96" height="96" rx="22" fill="#fff" stroke={out ? "#cfd5da" : YELLOW} strokeWidth={out ? 2 : 7} />
+      <g transform="translate(26 26) scale(2.1667)">
+        {LOGOS[brandOf(getModel(modelId))].paths.map(({ d, fill }) => (
+          <path key={d} d={d} fill={out ? "#a9afb8" : fill} fillRule="evenodd" />
+        ))}
+      </g>
+      {out && <path d="M13 91Q48 60 91 13" fill="none" stroke="#d93a3f" strokeWidth="9" strokeLinecap="round" />}
+    </svg>
+  );
+}
+
 const Rule = () => <div style={{ display: "flex", borderTop: "2px dashed #b9bec6", margin: "16px 0" }} />;
 
 /**
@@ -38,6 +57,8 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const totals = report?.result.totals;
   const efficient = report?.result.flag === "efficient";
   const levers = totals ? receiptLevers(totals) : [];
+  const swap = report ? mainSwap(report.inputs, report.result) : null;
+  const stays = swap?.to.length === 1 && swap.to[0] === swap.from;
 
   const [lead, big, tail] = !totals
     ? ["What should your", "LLM bill", "be?"]
@@ -60,31 +81,45 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           fontFamily: "Dela",
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "64px 0" }}>
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "52px 0 48px" }}>
           <div style={{ display: "flex" }}>
             <div style={{ display: "flex", background: YELLOW, padding: "4px 18px 10px", fontSize: 38 }}>Akiba</div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
-            <div style={{ display: "flex", fontSize: 46 }}>{lead}</div>
+            <div style={{ display: "flex", fontSize: 42 }}>{lead}</div>
             <div
               style={{
                 display: "flex",
                 background: YELLOW,
                 // Shrinks with the figure so it never runs under the receipt.
-                fontSize: Math.min(128, Math.floor(756 / big.length)),
+                fontSize: Math.min(120, Math.floor(756 / big.length)),
                 lineHeight: 1,
                 letterSpacing: -4,
                 padding: "10px 20px 24px",
-                margin: "14px 0 10px -20px",
+                margin: "10px 0 8px -20px",
               }}
             >
               {big}
             </div>
-            <div style={{ display: "flex", fontSize: 46 }}>{tail}</div>
+            <div style={{ display: "flex", fontSize: 42 }}>{tail}</div>
           </div>
-          <div style={{ display: "flex", fontFamily: "Mono", fontSize: 22, color: MUTED }}>
-            Priced from each provider&apos;s own page
-          </div>
+          {swap ? (
+            <div style={{ display: "flex", alignItems: "center", gap: 18, marginLeft: -4 }}>
+              {!stays && <Tile modelId={swap.from} state={swap.to.includes(swap.from) ? "in" : "out"} />}
+              {!stays && (
+                <svg width="60" height="28" viewBox="0 0 60 28">
+                  <path d="M3 14h52M43 3l12 11-12 11" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
+              {swap.to.map((id) => (
+                <Tile key={id} modelId={id} state="in" />
+              ))}
+            </div>
+          ) : (
+            <div style={{ display: "flex", fontFamily: "Mono", fontSize: 22, color: MUTED }}>
+              Priced from each provider&apos;s own page
+            </div>
+          )}
         </div>
 
         {totals && (
