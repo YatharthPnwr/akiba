@@ -116,7 +116,7 @@ export interface DraftLine {
   line: WorkloadLine;
   /** Fields we filled in or the model estimated. The user should check them. */
   guessed: GuessableField[];
-  /** A short message for the user about this line, e.g. an unmatched model name. */
+  /** What the user should check on this line, e.g. an unmatched model name. */
   note?: string;
 }
 
@@ -138,6 +138,12 @@ export const DEFAULT_TOKENS: Record<WorkloadLine["taskType"], { input: number; o
   rag: { input: 3_000, output: 400 },
   agentic: { input: 4_000, output: 800 },
 };
+
+/**
+ * At or below this, the model probably counted how often a job runs ("every
+ * night" = 30) instead of how many items it handles. We ask the user to check.
+ */
+const LIKELY_RUNS_PER_MONTH = 31;
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
@@ -166,16 +172,16 @@ export function toDraft(raw: unknown, makeId: () => string): IntakeDraft | null 
     const guessed = new Set<GuessableField>(
       r.estimated.filter((f): f is GuessableField => (GUESSABLE_FIELDS as readonly string[]).includes(f)),
     );
-    let note: string | undefined;
+    const notes: string[] = [];
 
     const knownModel = r.modelId !== null && MODEL_IDS.includes(r.modelId);
     if (!knownModel || r.modelMatch !== "exact") guessed.add("modelId");
     if (!knownModel && r.modelMention) {
-      note = `We don't price "${r.modelMention.slice(0, 40)}" yet, so this line uses a stand-in model. Pick the closest one.`;
+      notes.push(`We don't price "${r.modelMention.slice(0, 40)}" yet, so this line uses a stand-in model. Pick the closest one.`);
     } else if (!knownModel) {
-      note = "We couldn't match a model we price, so this line uses a stand-in. Pick the one you use.";
+      notes.push("We couldn't match a model we price, so this line uses a stand-in. Pick the one you use.");
     } else if (knownModel && r.modelMatch === "closest" && r.modelMention) {
-      note = `"${r.modelMention.slice(0, 40)}" matched to the closest model we price. Check it's right.`;
+      notes.push(`"${r.modelMention.slice(0, 40)}" matched to the closest model we price. Check it's right.`);
     }
 
     /** Use the model's value if it gave one, else our default, and remember which. */
@@ -187,13 +193,23 @@ export function toDraft(raw: unknown, makeId: () => string): IntakeDraft | null 
       return value;
     }
 
+    const requestsPerMonth = pick(
+      "requestsPerMonth",
+      count(r.requestsPerMonth, 0, LIMITS.requestsPerMonth),
+      base.requestsPerMonth,
+    );
+    if (requestsPerMonth <= LIKELY_RUNS_PER_MONTH) {
+      guessed.add("requestsPerMonth");
+      notes.push(`${requestsPerMonth} requests a month looks low. If this job goes through many items, count each one.`);
+    }
+
     const label = r.label.trim().slice(0, LIMITS.labelLength);
     const tokens = DEFAULT_TOKENS[r.taskType as WorkloadLine["taskType"]];
     const line: WorkloadLine = {
       id: base.id,
       ...(label ? { label } : {}),
       modelId: knownModel ? (r.modelId as string) : base.modelId,
-      requestsPerMonth: pick("requestsPerMonth", count(r.requestsPerMonth, 0, LIMITS.requestsPerMonth), base.requestsPerMonth),
+      requestsPerMonth,
       inputTokens: pick("inputTokens", count(r.inputTokens, 1, LIMITS.inputTokens), tokens.input),
       outputTokens: pick("outputTokens", count(r.outputTokens, 1, LIMITS.outputTokens), tokens.output),
       taskType: r.taskType as WorkloadLine["taskType"],
@@ -208,7 +224,7 @@ export function toDraft(raw: unknown, makeId: () => string): IntakeDraft | null 
     if (easy !== null) line.easyShare = easy;
     else guessed.delete("easyShare");
 
-    return { line, guessed: GUESSABLE_FIELDS.filter((f) => guessed.has(f)), ...(note ? { note } : {}) };
+    return { line, guessed: GUESSABLE_FIELDS.filter((f) => guessed.has(f)), ...(notes.length > 0 ? { note: notes.join(" ") } : {}) };
   });
 
   // Last gate: the same schema the form and the reports API use.

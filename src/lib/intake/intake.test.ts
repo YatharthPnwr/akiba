@@ -70,6 +70,18 @@ describe("intake output validation", () => {
     expect(line.deferrableShare).toBe(1);
   });
 
+  it("asks the user to check a count that looks like job runs instead of items", () => {
+    // Live answer to "Every night we also summarise 5,000 sales calls": 30, not 150,000.
+    const [low, fine] = toDraft(
+      { lines: [rawLine({ requestsPerMonth: 30, deferrableShare: 1 }), rawLine({ requestsPerMonth: 150_000 })], unparsed: null },
+      makeId,
+    )!.lines;
+    expect(low.guessed).toContain("requestsPerMonth");
+    expect(low.note).toMatch(/30 requests a month looks low/);
+    expect(fine.guessed).not.toContain("requestsPerMonth");
+    expect(fine.note).toBeUndefined();
+  });
+
   it("fills nulls with defaults and marks them, plus anything the model estimated", () => {
     const draft = toDraft(
       { lines: [rawLine({ inputTokens: null, quality: null, estimated: ["cachedPrefixShare", "bogus"] })], unparsed: null },

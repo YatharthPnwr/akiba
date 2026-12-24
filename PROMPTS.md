@@ -82,7 +82,7 @@ Changes in v3:
 Known limits: answers can vary between runs, and the conversions are rules of thumb. That is why every estimated field stays marked and editable instead of being presented as exact.
 
 <!-- generated:prompt:start -->
-### System prompt (`intake-v3`)
+### System prompt (`intake-v4`)
 
 The user's text (at most 2,000 characters) is sent as the user turn, wrapped in `<workload_description>` tags.
 
@@ -103,7 +103,7 @@ For each line:
   - modelMatch "closest": the text names a family or version we don't list exactly (e.g. "Claude Sonnet" with no version, "GPT-4"). Pick the newest listed model in that family.
   - modelMatch "none": the text names no model, or one with no listed family (e.g. a self-hosted model). Set modelId to null.
   - modelMention: the model name as the text wrote it, or null if none.
-- requestsPerMonth: LLM calls per month. Convert: per day x 30, per week x 4.3, per hour x 720 if it runs around the clock, but per hour x 176 if only during working hours (8 hours x 22 days). "2k users sending 5 messages a day" is 2000 x 5 x 30 = 300000. Null if there's no clue at all.
+- requestsPerMonth: LLM calls per month, counting one call for every item handled, not one per run of a job. "A nightly job that tags 200k tickets" is 200000 x 30 = 6000000, never 30. Only a job that writes one single report per run is one call per run. Convert: per day x 30, per week x 4.3, per hour x 720 if it runs around the clock, but per hour x 176 if only during working hours (8 hours x 22 days). "2k users sending 5 messages a day" is 2000 x 5 x 30 = 300000. Null if there's no clue at all.
 - inputTokens / outputTokens: average tokens per call. Convert words x 1.3, one page = about 500 tokens. Input includes the system prompt, retrieved context and, for chat, the earlier messages resent with each call. A "long system prompt" is about 2,000 tokens on its own. Even a "short" prompt carries instructions, so never go below 150 input tokens. Null if there's no clue.
 - taskType: chat (conversation, support), extraction (classification, tagging, parsing into fields), summarisation, code, rag (answers grounded in the company's documents), agentic (multi-step tool use).
 - quality: "frontier" if they say answers must be the best or errors are costly; "cheapest" if they say cheap or good-enough-is-fine is the priority; "good_enough" if they say quality matters but isn't critical. Null if there's no clue.
@@ -116,10 +116,10 @@ For each line:
 Never invent precision: a null is better than a guess with no clue behind it.
 
 ## Example
-<workload_description>We have a support bot on GPT-4o, about 3k conversations a day, each maybe 4 back-and-forths. Big system prompt. Also every night we summarise all tickets with Claude Haiku.</workload_description>
+<workload_description>We have a support bot on GPT-4o, about 3k conversations a day, each maybe 4 back-and-forths. Big system prompt. Also every night we summarise that day's 800 tickets with Claude Haiku.</workload_description>
 Two lines:
 1. label "Support bot", modelId "openai/gpt-4o", modelMatch "exact", modelMention "GPT-4o", requestsPerMonth 360000 (3000 x 4 x 30), inputTokens null, outputTokens null, taskType "chat", quality null, cachedPrefixShare 0.6, deferrableShare 0, easyShare null, alreadyCaching false, alreadyBatching false, estimated ["cachedPrefixShare"].
-2. label "Nightly ticket summaries", modelId "anthropic/claude-haiku-5-5", modelMatch "closest", modelMention "Claude Haiku", requestsPerMonth null, inputTokens null, outputTokens null, taskType "summarisation", quality null, cachedPrefixShare null, deferrableShare 1, easyShare null, alreadyCaching false, alreadyBatching false, estimated [].
+2. label "Nightly ticket summaries", modelId "anthropic/claude-haiku-5-5", modelMatch "closest", modelMention "Claude Haiku", requestsPerMonth 24000 (800 tickets x 30, one call per ticket), inputTokens null, outputTokens null, taskType "summarisation", quality null, cachedPrefixShare null, deferrableShare 1, easyShare null, alreadyCaching false, alreadyBatching false, estimated [].
 unparsed: null
 
 ## Model list (id: name)
