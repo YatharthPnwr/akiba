@@ -53,3 +53,22 @@ export const STARTER_WORKLOAD: readonly WorkloadLine[] = [
     alreadyBatching: false,
   },
 ];
+
+/**
+ * The bill drawn under "How it works". Picked because all five steps save
+ * something on it; a test checks that this stays true when prices change.
+ */
+export const WALKTHROUGH_LINE: WorkloadLine = {
+  id: "walkthrough",
+  label: "Document questions",
+  modelId: "google/gemini-4-carbon",
+  requestsPerMonth: 200_000,
+  inputTokens: 2_000,
+  outputTokens: 400,
+  taskType: "rag",
+  quality: "frontier",
+  cachedPrefixShare: 0.6,
+  deferrableShare: 0.5,
+  alreadyCaching: false,
+  alreadyBatching: false,
+};

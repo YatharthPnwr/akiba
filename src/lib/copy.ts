@@ -7,8 +7,7 @@ export const REPO_URL = "https://github.com/YatharthPnwr/akiba";
 export const HERO = {
   /** The highlighted word is drawn with the marker. */
   headline: { before: "What", marked: "should", after: "your LLM bill be?" },
-  subheadline:
-    "Describe how you use AI models. We price it from the providers' own pages and cross out what you're overpaying.",
+  subheadline: "Tell us what you run. We cross out what you're overpaying.",
   cta: "Check my bill",
 } as const;
 

@@ -6,7 +6,9 @@ The live page reads its copy from [`src/lib/copy.ts`](src/lib/copy.ts), and a te
 
 **Headline (6 words):** What should your LLM bill be?
 
-**Subheadline (20 words):** Describe how you use AI models. We price it from the providers' own pages and cross out what you're overpaying.
+**Subheadline (11 words):** Tell us what you run. We cross out what you're overpaying.
+
+The rest of the hero is pictures: the logos of the companies whose models we compare, and a receipt that prints today's model crossed out next to the cheaper one.
 
 ## Primary call to action
 

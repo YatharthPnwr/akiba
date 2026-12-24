@@ -10,14 +10,17 @@ import { focusRing, primaryButton } from "./ui";
 const EXAMPLES = [
   {
     label: "A support bot",
+    icon: "M3 4.5h10a1 1 0 011 1v5a1 1 0 01-1 1H8l-3 2.5v-2.5H3a1 1 0 01-1-1v-5a1 1 0 011-1z",
     text: "Our support chatbot runs on Claude Sonnet, about 2,000 conversations a day with 4 messages each. Long system prompt. Most questions are password resets and order status.",
   },
   {
     label: "Nightly summaries",
+    icon: "M13.3 9.7A5.8 5.8 0 116.3 2.7a4.6 4.6 0 007 7z",
     text: "Every night we summarise around 5,000 sales calls with GPT-4o. Each transcript is about 6 pages and the summary is a short paragraph. Nobody reads them before morning.",
   },
   {
     label: "Two features at once",
+    icon: "M2.5 2.5h7v7h-7zM6.5 12v1.5h7v-7H12",
     text: "We tag 300k support tickets a month into 12 categories with GPT-4o mini, plus a coding assistant for our 40 engineers on Claude Opus that gets maybe 150 requests per engineer a day.",
   },
 ] as const;
@@ -145,8 +148,20 @@ export function IntakeBox({ onDraft, onManual }: IntakeBoxProps) {
               setPhase({ kind: "idle" });
               textRef.current?.focus();
             }}
-            className={`inline-flex min-h-10 items-center rounded-full border border-border bg-card px-3.5 font-medium transition-colors hover:border-foreground/40 ${focusRing}`}
+            className={`inline-flex min-h-10 items-center gap-2 rounded-full border border-border bg-card px-3.5 font-medium transition-colors hover:border-foreground/40 ${focusRing}`}
           >
+            <svg
+              aria-hidden
+              viewBox="0 0 16 16"
+              className="size-4 max-sm:hidden"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d={ex.icon} />
+            </svg>
             {ex.label}
           </button>
         ))}
