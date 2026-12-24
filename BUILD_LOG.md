@@ -81,3 +81,38 @@
 - Results page with the lever chart and top 3 options, then the first Vercel deploy.
 - Neon database, saving reports and the `/r/[slug]` share page.
 - Plain-English intake (Haiku 5.5) with rate limit and spend cap, then the lead form.
+
+
+## Day 5 — 2026-12-22
+**Hours worked:** 3
+
+**Shipped today:**
+- Results page: the yearly saving up front, a chart of what each lever contributes, a plan for every line with the reason and the top 3 models, and a 3D "savings pass" card built to be screenshotted.
+- First deploy on Vercel, with a Neon Postgres database. "Save & share" re-runs the engine on the server and gives each report its own page at `/r/[slug]` with a share image that shows the saving.
+- Plain-English intake: describe your usage in a sentence and the form fills itself in. Every value the model guessed is marked, and the form still works if the AI is off or fails.
+- The intake prompt went through three versions in one afternoon, each tested on the live site. The inputs that broke it are in `PROMPTS.md`.
+- Lead form after the results, with rate limits and a hidden field that catches bots.
+- Assumptions made today are listed in DEVLOG.md (2026-12-22).
+
+**Learned:**
+- "Structured output" is not a guarantee. Groq checks the answer against my schema only after writing it, so one unexpected value turned a good answer into an error. Now the rejected answer is checked again by my own Zod schema and rescued if it's usable.
+- Free tiers aren't equal. Google's free tier may use what you send to improve its products, which is wrong for a visitor's workload details. Groq doesn't keep it by default, so I switched the plan from Claude Haiku to a free model on Groq.
+- Where the server runs matters. My functions ran in Mumbai while the database sat in the US, so every query crossed the world. Both are in the same region now.
+
+**Stuck on:**
+- Transactional email. Providers only deliver to other people from a verified domain, and I don't have one. I skipped it, show the report link on screen instead, and say so in the README.
+- My own rate limit. It allows 8 descriptions an hour, so it blocked me while I was testing prompt fixes and I had to wait for the hour to roll over.
+
+**Tomorrow:**
+- Polish the landing page, check accessibility and Lighthouse scores, and write the remaining docs.
+
+## Day 6 — 2026-12-23
+**Hours worked:** 0
+
+**Shipped today:** Nothing. I didn't work on the project today, so the polish and the remaining docs move to the last day.
+
+**Learned:** Nothing new.
+
+**Stuck on:** Nothing.
+
+**Tomorrow:** Landing page polish, all remaining docs, a full check of the live site, then submit.
